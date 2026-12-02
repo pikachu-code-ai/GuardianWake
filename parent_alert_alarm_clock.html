@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuardianWake — Smart Parent-Alert Alarm Clock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#080c17',
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'ring-shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) infinite both',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0) rotate(-1deg)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0) rotate(2deg)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-3px, 0, 0) rotate(-3deg)' },
+                            '40%, 60%': { transform: 'translate3d(3px, 0, 0) rotate(3deg)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbars and range slider styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4f46e5;
+        }
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                    <!-- Bell Icon SVG -->
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        GuardianWake
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Parent Alert</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Smart web alarm with automatic parent email notification</p>
+                </div>
+            </div>
+
+            <!-- Audio Permission / Status Badge -->
+            <div class="flex items-center gap-2">
+                <button id="unlockAudioBtn" onclick="unlockAudioContext()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5" title="Click to ensure browser audio is unlocked">
+                    <span id="audioStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="audioStatusText">Audio Standby</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast / Inline Notification Banner -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- 1. HERO: Live Digital Clock & Active Countdown Status -->
+        <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl shadow-indigo-950/30 relative overflow-hidden">
+            <!-- Decorative ambient glow -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-violet-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+                <!-- Live Clock Display -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-medium text-indigo-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="currentDateDisplay">Loading date...</span>
+                    </div>
+
+                    <div class="flex items-baseline justify-center lg:justify-start gap-2 sm:gap-3 pt-1">
+                        <div id="liveClockTime" class="font-mono text-5xl sm:text-7xl font-extrabold tracking-tight text-white tabular-nums">
+                            12:00:00
+                        </div>
+                        <div id="liveClockAmPm" class="font-mono text-xl sm:text-2xl font-bold text-indigo-400 uppercase">
+                            PM
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Keep this browser tab open so the alarm and parent alert trigger on time.
+                    </p>
+                </div>
+
+                <!-- Active Alarm Status & Countdown Card -->
+                <div class="lg:col-span-5">
+                    <div id="alarmStatusCard" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 transition-all duration-300">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Alarm Status</span>
+                            <span id="alarmBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                                No Alarm Set
+                            </span>
+                        </div>
+
+                        <!-- When Inactive -->
+                        <div id="statusInactiveView" class="py-3 text-center space-y-1">
+                            <p class="text-sm font-medium text-slate-300">Ready to schedule</p>
+                            <p class="text-xs text-slate-500">Set a time below or use a quick-test preset</p>
+                        </div>
+
+                        <!-- When Active -->
+                        <div id="statusActiveView" class="hidden space-y-3">
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div id="scheduledTimeText" class="text-2xl font-bold text-white font-mono">07:00 AM</div>
+                                    <div id="scheduledLabelText" class="text-xs text-indigo-300 font-medium truncate max-w-[180px]">Wake up for school</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[11px] text-slate-400 uppercase tracking-wider">Rings in</div>
+                                    <div id="countdownDisplay" class="font-mono text-xl font-bold text-emerald-400 tabular-nums">00:00:00</div>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                                <span class="truncate max-w-[200px]" id="scheduledParentPreview">Parent: parent@example.com</span>
+                                <button onclick="cancelAlarm()" class="text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ALARM & PARENT EMAIL CONFIGURATION FORM -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Column: Time, Presets, Sound -->
+            <div class="lg:col-span-6 glass-card rounded-2xl p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        1. Alarm Time & Sound
+                    </h2>
+                    <span class="text-xs text-slate-400">Step 1 of 2</span>
+                </div>
+
+                <!-- Time Picker -->
+                <div class="space-y-2">
+                    <label for="alarmTimeInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                        Set Alarm Time
+                    </label>
+                    <input type="time" id="alarmTimeInput" step="1"
+                        class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white font-mono text-2xl font-bold px-4 py-3 outline-none transition">
+                </div>
+
+                <!-- Quick Test Presets -->
+                <div class="space-y-2">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Quick-Test & Common Presets
+                    </span>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" onclick="applyPresetSeconds(10)"
+                            class="px-3 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm">
+                            <span>⚡ Test in 10s</span>
+                        </button>
+                        <button type="button" onclick="applyPresetMinutes(1)"
+                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+                            +1 Min
+                        </button>
+                        <button type="button" onclick="applyPresetMinutes(5)"
+                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+                            +5 Min
+                        </button>
+                        <button type="button" onclick="applyFixedTime('07:00:00')"
+                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+                            7:00 AM
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alarm Label -->
+                <div class="space-y-2">
+                    <label for="alarmLabelInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                        Alarm Label
+                    </label>
+                    <input type="text" id="alarmLabelInput" placeholder="e.g., Wake up for school" value="Wake up for school"
+                        class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
+                </div>
+
+                <!-- Ringtone Selector & Volume -->
+                <div class="space-y-3 pt-1">
+                    <div class="flex items-center justify-between">
+                        <label for="soundSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                            Synthesized Ringtone
+                        </label>
+                        <button type="button" id="testSoundBtn" onclick="toggleTestSound()"
+                            class="text-xs font-semibold px-3 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 transition flex items-center gap-1.5">
+                            <span id="testSoundIcon">🔊</span>
+                            <span id="testSoundLabel">Test Sound</span>
+                        </button>
+                    </div>
+
+                    <select id="soundSelect"
+                        class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
+                        <option value="classic">Classic Digital Alarm Beep</option>
+                        <option value="chime">Morning Harmonic Chime</option>
+                        <option value="urgent">Urgent High-Alert Pulse</option>
+                    </select>
+
+                    <!-- Volume Slider -->
+                    <div class="flex items-center gap-3 bg-slate-900/70 px-3.5 py-2.5 rounded-xl border border-slate-800">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                        </svg>
+                        <input type="range" id="volumeSlider" min="0.1" max="1" step="0.05" value="0.85"
+                            class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                        <span id="volumePercentText" class="text-xs font-mono text-slate-300 w-9 text-right">85%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Parent Email Alert Settings -->
+            <div class="lg:col-span-6 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                            </svg>
+                            2. Parent Email Notification
+                        </h2>
+                        <span class="text-xs text-slate-400">Step 2 of 2</span>
+                    </div>
+
+                    <!-- Parent Email Input -->
+                    <div class="space-y-1.5">
+                        <label for="parentEmailInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                            Parent's Email Address <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="email" id="parentEmailInput" required placeholder="parent@example.com"
+                            class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
+                        <p id="emailErrorMsg" class="hidden text-xs text-rose-400 font-medium">Please enter a valid parent email address.</p>
+                    </div>
+
+                    <!-- Optional Custom Note -->
+                    <div class="space-y-1.5">
+                        <label for="customMessageInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                            Custom Note for Parent <span class="text-slate-500 font-normal">(Optional)</span>
+                        </label>
+                        <textarea id="customMessageInput" rows="2" placeholder="e.g., My alarm just went off! Please check on me if I don't reply in 10 minutes."
+                            class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2 outline-none transition resize-none"></textarea>
+                    </div>
+
+                    <!-- Collapsible Advanced Auto-Send Webhook / EmailJS Panel -->
+                    <div class="rounded-xl border border-slate-800 bg-slate-900/60 overflow-hidden">
+                        <button type="button" onclick="toggleAdvancedWebhook()"
+                            class="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60 transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                                Optional: Background Webhook / EmailJS Auto-Send
+                            </span>
+                            <svg id="webhookChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+
+                        <div id="advancedWebhookPanel" class="hidden px-4 pb-4 pt-2 border-t border-slate-800/80 space-y-3 text-xs">
+                            <p class="text-slate-400 leading-relaxed">
+                                Browsers require a click to send <code class="text-indigo-300">mailto:</code> emails. For 100% silent background delivery when the alarm rings, paste a <strong>Zapier / Make / IFTTT Webhook URL</strong> or configure <strong>EmailJS</strong> below:
+                            </p>
+
+                            <!-- Mode Selector -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="modeWebhookBtn" onclick="setAutoSendMode('webhook')"
+                                    class="py-1.5 px-2.5 rounded-lg font-semibold border text-center transition bg-indigo-600/20 border-indigo-500 text-indigo-300">
+                                    Webhook URL (POST)
+                                </button>
+                                <button type="button" id="modeEmailJsBtn" onclick="setAutoSendMode('emailjs')"
+                                    class="py-1.5 px-2.5 rounded-lg font-semibold border text-center transition bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200">
+                                    EmailJS API
+                                </button>
+                            </div>
+
+                            <!-- Webhook Inputs -->
+                            <div id="webhookFields" class="space-y-2">
+                                <label class="block text-slate-400 font-medium">Webhook Endpoint URL</label>
+                                <input type="url" id="webhookUrlInput" placeholder="https://hooks.zapier.com/hooks/catch/..."
+                                    class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white px-3 py-2 outline-none">
+                            </div>
+
+                            <!-- EmailJS Inputs -->
+                            <div id="emailJsFields" class="hidden space-y-2">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Service ID</label>
+                                        <input type="text" id="emailJsServiceId" placeholder="service_xxx"
+                                            class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1.5 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Template ID</label>
+                                        <input type="text" id="emailJsTemplateId" placeholder="template_xxx"
+                                            class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1.5 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 mb-1">Public Key</label>
+                                        <input type="text" id="emailJsPublicKey" placeholder="user_xxx"
+                                            class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1.5 outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Action CTA -->
+                <div class="pt-2">
+                    <button type="button" id="setAlarmBtn" onclick="activateAlarm()"
+                        class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                        </svg>
+                        <span>Set Alarm & Arm Parent Alert</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ALERT & EMAIL ACTIVITY LOG -->
+        <section class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+                    </svg>
+                    <h2 class="text-base font-bold text-white">Alert & Parent Email Activity Log</h2>
+                </div>
+                <button type="button" onclick="clearActivityLog()"
+                    class="text-xs font-medium text-slate-400 hover:text-slate-200 px-2.5 py-1 rounded-lg hover:bg-slate-800 transition">
+                    Clear Log
+                </button>
+            </div>
+
+            <div id="activityLogList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                <!-- Log entries injected dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- FULL-SCREEN RINGING OVERLAY MODAL -->
+    <div id="ringingModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-lg w-full rounded-3xl bg-slate-900 border-2 border-indigo-500 shadow-2xl shadow-indigo-500/40 p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
+            <!-- Animated Top Pulse Bar -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-500 via-indigo-500 to-emerald-400 animate-pulse"></div>
+
+            <!-- Shaking Bell Icon -->
+            <div class="mx-auto w-20 h-20 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center animate-ring-shake">
+                <svg class="w-10 h-10 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                </svg>
+            </div>
+
+            <!-- Ringing Time & Label -->
+            <div class="space-y-1">
+                <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold uppercase tracking-widest animate-pulse">
+                    Alarm Ringing!
+                </div>
+                <div id="modalAlarmTime" class="font-mono text-4xl sm:text-5xl font-extrabold text-white pt-1">07:00 AM</div>
+                <div id="modalAlarmLabel" class="text-base sm:text-lg font-semibold text-indigo-300">Wake up for school</div>
+            </div>
+
+            <!-- Parent Email Alert Status Box -->
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 text-left space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Parent Email Alert</div>
+                        <div id="modalParentEmail" class="text-sm font-bold text-white break-all">parent@example.com</div>
+                    </div>
+                    <span id="modalEmailDeliveryBadge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        Email Ready
+                    </span>
+                </div>
+
+                <p id="modalWebhookStatusText" class="text-xs text-slate-400">
+                    We attempted to open your email client automatically. If your browser blocked the popup, click the button below to send the alert immediately:
+                </p>
+
+                <!-- Primary One-Click Mailto & Copy Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <a id="modalMailtoLink" href="#" target="_blank" rel="noopener noreferrer" onclick="recordManualMailtoClick()"
+                        class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm text-center shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                        </svg>
+                        <span>Send Email to Parent Now</span>
+                    </a>
+
+                    <button type="button" onclick="copyAlertMessage()"
+                        class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                        </svg>
+                        <span id="copyBtnText">Copy Alert Message</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Snooze & Dismiss Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button type="button" onclick="snoozeAlarm()"
+                    class="py-3.5 px-5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-sm transition">
+                    💤 Snooze (5 min)
+                </button>
+                <button type="button" onclick="dismissAlarm()"
+                    class="py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
+                    ✅ I'm Awake (Dismiss)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POST-DISMISS "I'M AWAKE" FOLLOW-UP MODAL -->
+    <div id="awakeFollowUpModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl p-6 text-center space-y-5">
+            <div class="mx-auto w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl">
+                ☀️
+            </div>
+            <div class="space-y-1.5">
+                <h3 class="text-xl font-bold text-white">Good Morning! Alarm Dismissed</h3>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    Would you like to send a quick follow-up confirmation email letting your parent know you are awake?
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <a id="awakeMailtoLink" href="#" target="_blank" rel="noopener noreferrer" onclick="handleAwakeEmailSent()"
+                    class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                    <span>✉️ Send "I'm Awake!" Email</span>
+                </a>
+                <button type="button" onclick="closeAwakeModal()"
+                    class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden textarea for safe fallback clipboard copy -->
+    <textarea id="hiddenClipboardArea" class="sr-only" aria-hidden="true"></textarea>
+
+    <script>
+        /**
+         * GuardianWake — Smart Parent-Alert Alarm Clock
+         * Self-contained logic for real-time clock, countdown, Web Audio synthesizer,
+         * automatic mailto/webhook parent alerts, and persistent activity logging.
+         */
+
+        // ==========================================
+        // 1. APPLICATION STATE
+        // ==========================================
+        const state = {
+            alarmActive: false,
+            alarmRinging: false,
+            targetTimestamp: null, // Epoch ms when alarm should ring
+            alarmTimeStr: '',      // Formatted display string (e.g., "07:00:00 AM")
+            alarmLabel: 'Wake up for school',
+            parentEmail: '',
+            customMessage: '',
+            soundType: 'classic',
+            volume: 0.85,
+            autoSendMode: 'webhook', // 'webhook' or 'emailjs'
+            webhookUrl: '',
+            emailJsServiceId: '',
+            emailJsTemplateId: '',
+            emailJsPublicKey: '',
+            isTestingSound: false,
+            logs: []
+        };
+
+        // Web Audio API variables
+        let audioCtx = null;
+        let ringInterval = null;
+        let testSoundTimeout = null;
+
+        // ==========================================
+        // 2. INITIALIZATION & LOCAL STORAGE
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedSettings();
+            setDefaultTimeInput();
+            renderActivityLog();
+            startClockLoop();
+
+            // Event listeners for live input persistence & UI updates
+            document.getElementById('volumeSlider').addEventListener('input', (e) => {
+                state.volume = parseFloat(e.target.value);
+                document.getElementById('volumePercentText').textContent = `${Math.round(state.volume * 100)}%`;
+                saveSettings();
+            });
+
+            document.getElementById('soundSelect').addEventListener('change', (e) => {
+                state.soundType = e.target.value;
+                saveSettings();
+                if (state.isTestingSound) {
+                    stopRingtone();
+                    startRingtone(true);
+                }
+            });
+
+            ['parentEmailInput', 'alarmLabelInput', 'customMessageInput', 'webhookUrlInput', 'emailJsServiceId', 'emailJsTemplateId', 'emailJsPublicKey'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', saveSettings);
+                }
+            });
+        });
+
+        function loadSavedSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('guardianWakeSettings') || '{}');
+                if (saved.parentEmail) document.getElementById('parentEmailInput').value = saved.parentEmail;
+                if (saved.alarmLabel) document.getElementById('alarmLabelInput').value = saved.alarmLabel;
+                if (saved.customMessage) document.getElementById('customMessageInput').value = saved.customMessage;
+                if (saved.soundType) {
+                    state.soundType = saved.soundType;
+                    document.getElementById('soundSelect').value = saved.soundType;
+                }
+                if (typeof saved.volume === 'number') {
+                    state.volume = saved.volume;
+                    document.getElementById('volumeSlider').value = saved.volume;
+                    document.getElementById('volumePercentText').textContent = `${Math.round(saved.volume * 100)}%`;
+                }
+                if (saved.autoSendMode) {
+                    setAutoSendMode(saved.autoSendMode, false);
+                }
+                if (saved.webhookUrl) document.getElementById('webhookUrlInput').value = saved.webhookUrl;
+                if (saved.emailJsServiceId) document.getElementById('emailJsServiceId').value = saved.emailJsServiceId;
+                if (saved.emailJsTemplateId) document.getElementById('emailJsTemplateId').value = saved.emailJsTemplateId;
+                if (saved.emailJsPublicKey) document.getElementById('emailJsPublicKey').value = saved.emailJsPublicKey;
+
+                const savedLogs = JSON.parse(localStorage.getItem('guardianWakeLogs') || '[]');
+                if (Array.isArray(savedLogs)) {
+                    state.logs = savedLogs;
+                }
+            } catch (err) {
+                console.warn('Could not load saved settings:', err);
+            }
+        }
+
+        function saveSettings() {
+            try {
+                const payload = {
+                    parentEmail: document.getElementById('parentEmailInput').value.trim(),
+                    alarmLabel: document.getElementById('alarmLabelInput').value.trim(),
+                    customMessage: document.getElementById('customMessageInput').value.trim(),
+                    soundType: document.getElementById('soundSelect').value,
+                    volume: parseFloat(document.getElementById('volumeSlider').value),
+                    autoSendMode: state.autoSendMode,
+                    webhookUrl: document.getElementById('webhookUrlInput').value.trim(),
+                    emailJsServiceId: document.getElementById('emailJsServiceId').value.trim(),
+                    emailJsTemplateId: document.getElementById('emailJsTemplateId').value.trim(),
+                    emailJsPublicKey: document.getElementById('emailJsPublicKey').value.trim()
+                };
+                localStorage.setItem('guardianWakeSettings', JSON.stringify(payload));
+            } catch (err) {
+                console.warn('Could not save settings:', err);
+            }
+        }
+
+        function setDefaultTimeInput() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() + 5);
+            document.getElementById('alarmTimeInput').value = formatTimeInput24(now);
+        }
+
+        // ==========================================
+        // 3. REAL-TIME DIGITAL CLOCK & COUNTDOWN LOOP
+        // ==========================================
+        function startClockLoop() {
+            updateClockAndCheckAlarm();
+            setInterval(updateClockAndCheckAlarm, 250);
+        }
+
+        function updateClockAndCheckAlarm() {
+            const now = new Date();
+
+            // Update Date Display
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDateDisplay').textContent = now.toLocaleDateString(undefined, dateOptions);
+
+            // Update Digital Clock (12-hour format with seconds)
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // 0 -> 12
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const secs = String(now.getSeconds()).padStart(2, '0');
+            const hrsStr = String(hours).padStart(2, '0');
+
+            document.getElementById('liveClockTime').textContent = `${hrsStr}:${mins}:${secs}`;
+            document.getElementById('liveClockAmPm').textContent = ampm;
+
+            // Check Active Alarm Countdown & Trigger
+            if (state.alarmActive && state.targetTimestamp && !state.alarmRinging) {
+                const diffMs = state.targetTimestamp - now.getTime();
+
+                if (diffMs <= 0) {
+                    triggerAlarm();
+                } else {
+                    const totalSeconds = Math.ceil(diffMs / 1000);
+                    const cHrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+                    const cMins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                    const cSecs = String(totalSeconds % 60).padStart(2, '0');
+                    document.getElementById('countdownDisplay').textContent = `${cHrs}:${cMins}:${cSecs}`;
+                }
+            }
+        }
+
+        // ==========================================
+        // 4. TIME FORMATTING & QUICK PRESETS
+        // ==========================================
+        function formatTimeInput24(dateObj) {
+            const h = String(dateObj.getHours()).padStart(2, '0');
+            const m = String(dateObj.getMinutes()).padStart(2, '0');
+            const s = String(dateObj.getSeconds()).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function formatDisplay12Hour(dateObj) {
+            let h = dateObj.getHours();
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            const m = String(dateObj.getMinutes()).padStart(2, '0');
+            const s = String(dateObj.getSeconds()).padStart(2, '0');
+            return `${String(h).padStart(2, '0')}:${m}:${s} ${ampm}`;
+        }
+
+        function applyPresetSeconds(seconds) {
+            unlockAudioContext();
+            const target = new Date(Date.now() + seconds * 1000);
+            document.getElementById('alarmTimeInput').value = formatTimeInput24(target);
+            showToast(`Preset set for ${seconds} seconds from now`, 'info');
+        }
+
+        function applyPresetMinutes(minutes) {
+            unlockAudioContext();
+            const target = new Date(Date.now() + minutes * 60 * 1000);
+            document.getElementById('alarmTimeInput').value = formatTimeInput24(target);
+            showToast(`Preset set for +${minutes} minute${minutes > 1 ? 's' : ''}`, 'info');
+        }
+
+        function applyFixedTime(time24Str) {
+            unlockAudioContext();
+            document.getElementById('alarmTimeInput').value = time24Str;
+            showToast('Alarm time set to 7:00 AM', 'info');
+        }
+
+        // ==========================================
+        // 5. WEB AUDIO API SYNTHESIZER
+        // ==========================================
+        function unlockAudioContext() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                document.getElementById('audioStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+                document.getElementById('audioStatusText').textContent = 'Audio Ready';
+            } catch (e) {
+                console.error('Web Audio API not supported:', e);
+            }
+        }
+
+        function playTonePattern() {
+            unlockAudioContext();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const vol = state.volume;
+            const type = document.getElementById('soundSelect').value;
+
+            if (type === 'classic') {
+                // Classic 4-beep digital alarm pulse
+                const freqs = [880, 880, 880, 880];
+                freqs.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.35, now + idx * 0.16 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.11);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.16);
+                    osc.stop(now + idx * 0.16 + 0.12);
+                });
+            } else if (type === 'chime') {
+                // Warm rising harmonic arpeggio (C5 - E5 - G5 - B5)
+                const notes = [523.25, 659.25, 783.99, 987.77];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.55, now + idx * 0.18 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.18);
+                    osc.stop(now + idx * 0.18 + 0.48);
+                });
+            } else if (type === 'urgent') {
+                // High-urgency alternating dual-tone siren
+                const pattern = [960, 1280, 960, 1280, 960, 1280];
+                pattern.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.35, now + idx * 0.12 + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.10);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.11);
+                });
+            }
+        }
+
+        function startRingtone(isPreview = false) {
+            stopRingtone();
+            playTonePattern();
+            ringInterval = setInterval(playTonePattern, 1100);
+
+            if (isPreview) {
+                state.isTestingSound = true;
+                document.getElementById('testSoundIcon').textContent = '⏹️';
+                document.getElementById('testSoundLabel').textContent = 'Stop Test';
+                testSoundTimeout = setTimeout(() => {
+                    stopRingtone();
+                }, 4500);
+            }
+        }
+
+        function stopRingtone() {
+            if (ringInterval) {
+                clearInterval(ringInterval);
+                ringInterval = null;
+            }
+            if (testSoundTimeout) {
+                clearTimeout(testSoundTimeout);
+                testSoundTimeout = null;
+            }
+            state.isTestingSound = false;
+            document.getElementById('testSoundIcon').textContent = '🔊';
+            document.getElementById('testSoundLabel').textContent = 'Test Sound';
+        }
+
+        function toggleTestSound() {
+            if (state.isTestingSound) {
+                stopRingtone();
+            } else {
+                startRingtone(true);
+            }
+        }
+
+        // ==========================================
+        // 6. ARMING, TRIGGERING, SNOOZING & DISMISSING
+        // ==========================================
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function activateAlarm() {
+            unlockAudioContext();
+            stopRingtone();
+
+            const timeVal = document.getElementById('alarmTimeInput').value;
+            const parentEmail = document.getElementById('parentEmailInput').value.trim();
+            const label = document.getElementById('alarmLabelInput').value.trim() || 'Alarm';
+            const customMsg = document.getElementById('customMessageInput').value.trim();
+            const emailErrEl = document.getElementById('emailErrorMsg');
+
+            if (!timeVal) {
+                showToast('Please select a valid alarm time.', 'error');
+                return;
+            }
+
+            if (!validateEmail(parentEmail)) {
+                emailErrEl.classList.remove('hidden');
+                document.getElementById('parentEmailInput').focus();
+                showToast('Please enter a valid parent email address.', 'error');
+                return;
+            }
+            emailErrEl.classList.add('hidden');
+
+            // Parse HH:MM or HH:MM:SS into next upcoming Date
+            const parts = timeVal.split(':').map(Number);
+            const now = new Date();
+            const target = new Date();
+            target.setHours(parts[0], parts[1], parts[2] || 0, 0);
+
+            // If target time has already passed today, schedule for tomorrow
+            if (target.getTime() <= now.getTime()) {
+                target.setDate(target.getDate() + 1);
+            }
+
+            state.alarmActive = true;
+            state.alarmRinging = false;
+            state.targetTimestamp = target.getTime();
+            state.alarmTimeStr = formatDisplay12Hour(target);
+            state.alarmLabel = label;
+            state.parentEmail = parentEmail;
+            state.customMessage = customMsg;
+            state.autoSendMode = state.autoSendMode;
+            state.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+            state.emailJsServiceId = document.getElementById('emailJsServiceId').value.trim();
+            state.emailJsTemplateId = document.getElementById('emailJsTemplateId').value.trim();
+            state.emailJsPublicKey = document.getElementById('emailJsPublicKey').value.trim();
+
+            saveSettings();
+            updateStatusUI();
+
+            addLogEntry('SET', `Alarm set for ${state.alarmTimeStr} ("${state.alarmLabel}") — Parent: ${state.parentEmail}`);
+            showToast(`Alarm armed for ${state.alarmTimeStr}`, 'success');
+        }
+
+        function cancelAlarm() {
+            state.alarmActive = false;
+            state.alarmRinging = false;
+            state.targetTimestamp = null;
+            stopRingtone();
+            updateStatusUI();
+            addLogEntry('CANCELLED', 'Scheduled alarm was cancelled.');
+            showToast('Alarm cancelled', 'info');
+        }
+
+        function updateStatusUI() {
+            const card = document.getElementById('alarmStatusCard');
+            const badge = document.getElementById('alarmBadge');
+            const inactiveView = document.getElementById('statusInactiveView');
+            const activeView = document.getElementById('statusActiveView');
+
+            if (state.alarmActive) {
+                card.className = 'rounded-2xl bg-indigo-950/50 border border-indigo-500/50 p-5 transition-all duration-300 shadow-lg shadow-indigo-500/10';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                badge.textContent = 'Armed & Active';
+                inactiveView.classList.add('hidden');
+                activeView.classList.remove('hidden');
+
+                document.getElementById('scheduledTimeText').textContent = state.alarmTimeStr;
+                document.getElementById('scheduledLabelText').textContent = state.alarmLabel;
+                document.getElementById('scheduledParentPreview').textContent = `Parent: ${state.parentEmail}`;
+            } else {
+                card.className = 'rounded-2xl bg-slate-900/90 border border-slate-800 p-5 transition-all duration-300';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+                badge.textContent = 'No Alarm Set';
+                inactiveView.classList.remove('hidden');
+                activeView.classList.add('hidden');
+            }
+        }
+
+        function triggerAlarm() {
+            state.alarmRinging = true;
+            state.alarmActive = false;
+            updateStatusUI();
+
+            // 1. Start loud Web Audio API ringtone
+            startRingtone(false);
+
+            // 2. Build email subject, body, and mailto URL
+            const emailPayload = buildParentAlertEmail();
+
+            // 3. Populate Ringing Modal
+            document.getElementById('modalAlarmTime').textContent = state.alarmTimeStr;
+            document.getElementById('modalAlarmLabel').textContent = state.alarmLabel;
+            document.getElementById('modalParentEmail').textContent = state.parentEmail;
+            document.getElementById('modalMailtoLink').href = emailPayload.mailtoUrl;
+            document.getElementById('copyBtnText').textContent = 'Copy Alert Message';
+
+            const deliveryBadge = document.getElementById('modalEmailDeliveryBadge');
+            const webhookStatusText = document.getElementById('modalWebhookStatusText');
+
+            deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            deliveryBadge.textContent = 'Mailto Triggered';
+            webhookStatusText.textContent = 'We attempted to open your email client automatically. If your browser blocked the popup, click "Send Email to Parent Now" below:';
+
+            document.getElementById('ringingModal').classList.remove('hidden');
+
+            addLogEntry('TRIGGERED', `Alarm rang at ${state.alarmTimeStr} ("${state.alarmLabel}")!`);
+
+            // 4. Automatically trigger Background Webhook/EmailJS if configured
+            triggerBackgroundAutoSend(emailPayload);
+
+            // 5. Automatically attempt mailto: redirect
+            try {
+                const mailLink = document.createElement('a');
+                mailLink.href = emailPayload.mailtoUrl;
+                mailLink.style.display = 'none';
+                document.body.appendChild(mailLink);
+                mailLink.click();
+                document.body.removeChild(mailLink);
+                addLogEntry('EMAIL', `Initiated automatic mailto alert to ${state.parentEmail}`);
+            } catch (err) {
+                console.warn('Automatic mailto redirect prevented by browser:', err);
+            }
+        }
+
+        function buildParentAlertEmail() {
+            const nowStr = new Date().toLocaleString();
+            const subject = `Alarm Alert: ${state.alarmLabel} at ${state.alarmTimeStr}`;
+            const customNoteSection = state.customMessage
+                ? `\nNote from your child:\n"${state.customMessage}"\n`
+                : '';
+
+            const body =
+`Hello,
+
+This is an automated notification from GuardianWake Alarm Clock.
+
+• Alarm Label: ${state.alarmLabel}
+• Scheduled Time: ${state.alarmTimeStr}
+• Triggered At: ${nowStr}
+• Status: Alarm is currently ringing
+${customNoteSection}
+Sent via GuardianWake Parent-Alert Alarm.`;
+
+            const mailtoUrl = `mailto:${encodeURIComponent(state.parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            return { subject, body, mailtoUrl, timestamp: nowStr };
+        }
+
+        async function triggerBackgroundAutoSend(emailPayload) {
+            const deliveryBadge = document.getElementById('modalEmailDeliveryBadge');
+            const webhookStatusText = document.getElementById('modalWebhookStatusText');
+
+            // Option A: Custom Webhook URL (Zapier / Make / IFTTT)
+            if (state.autoSendMode === 'webhook' && state.webhookUrl) {
+                try {
+                    deliveryBadge.textContent = 'Sending Webhook...';
+                    await fetch(state.webhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors', // Allows Zapier/IFTTT webhooks without CORS preflight failure
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            event: 'alarm_triggered',
+                            parent_email: state.parentEmail,
+                            alarm_label: state.alarmLabel,
+                            alarm_time: state.alarmTimeStr,
+                            triggered_at: emailPayload.timestamp,
+                            subject: emailPayload.subject,
+                            message: emailPayload.body
+                        })
+                    });
+
+                    deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                    deliveryBadge.textContent = 'Webhook Sent ✓';
+                    webhookStatusText.textContent = 'Background webhook POST request dispatched automatically! You can also send a direct email via your mail app below:';
+                    addLogEntry('WEBHOOK', `Auto-sent background webhook alert for ${state.parentEmail}`);
+                } catch (err) {
+                    deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                    deliveryBadge.textContent = 'Webhook Failed';
+                    addLogEntry('ERROR', `Webhook auto-send failed: ${err.message}`);
+                }
+            }
+
+            // Option B: EmailJS REST API
+            if (state.autoSendMode === 'emailjs' && state.emailJsServiceId && state.emailJsTemplateId && state.emailJsPublicKey) {
+                try {
+                    deliveryBadge.textContent = 'Sending EmailJS...';
+                    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            service_id: state.emailJsServiceId,
+                            template_id: state.emailJsTemplateId,
+                            user_id: state.emailJsPublicKey,
+                            template_params: {
+                                to_email: state.parentEmail,
+                                parent_email: state.parentEmail,
+                                alarm_label: state.alarmLabel,
+                                alarm_time: state.alarmTimeStr,
+                                subject: emailPayload.subject,
+                                message: emailPayload.body
+                            }
+                        })
+                    });
+
+                    if (response.ok) {
+                        deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                        deliveryBadge.textContent = 'Email Sent ✓';
+                        webhookStatusText.textContent = 'EmailJS successfully sent the parent alert email in the background!';
+                        addLogEntry('EMAIL', `EmailJS background email sent to ${state.parentEmail}`);
+                    } else {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                } catch (err) {
+                    deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                    deliveryBadge.textContent = 'EmailJS Error';
+                    addLogEntry('ERROR', `EmailJS failed (${err.message}). Use manual button.`);
+                }
+            }
+        }
+
+        function recordManualMailtoClick() {
+            addLogEntry('EMAIL', `User clicked "Send Email to Parent Now" (${state.parentEmail})`);
+        }
+
+        function copyAlertMessage() {
+            const payload = buildParentAlertEmail();
+            const fullText = `To: ${state.parentEmail}\nSubject: ${payload.subject}\n\n${payload.body}`;
+
+            const hiddenArea = document.getElementById('hiddenClipboardArea');
+            hiddenArea.value = fullText;
+            hiddenArea.classList.remove('sr-only');
+            hiddenArea.select();
+            hiddenArea.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                document.getElementById('copyBtnText').textContent = 'Copied! ✓';
+                showToast('Alert email copied to clipboard', 'success');
+                addLogEntry('COPIED', 'Parent alert message copied to clipboard.');
+            } catch (err) {
+                showToast('Unable to copy automatically', 'error');
+            } finally {
+                hiddenArea.classList.add('sr-only');
+            }
+        }
+
+        function snoozeAlarm() {
+            stopRingtone();
+            state.alarmRinging = false;
+            document.getElementById('ringingModal').classList.add('hidden');
+
+            const snoozeTarget = new Date(Date.now() + 5 * 60 * 1000);
+            state.alarmActive = true;
+            state.targetTimestamp = snoozeTarget.getTime();
+            state.alarmTimeStr = formatDisplay12Hour(snoozeTarget);
+
+            updateStatusUI();
+            addLogEntry('SNOOZED', `Alarm snoozed for 5 minutes — will ring again at ${state.alarmTimeStr}`);
+            showToast(`Snoozed for 5 minutes (${state.alarmTimeStr})`, 'info');
+        }
+
+        function dismissAlarm() {
+            stopRingtone();
+            state.alarmRinging = false;
+            state.alarmActive = false;
+            state.targetTimestamp = null;
+
+            document.getElementById('ringingModal').classList.add('hidden');
+            updateStatusUI();
+
+            addLogEntry('DISMISSED', `Alarm "${state.alarmLabel}" dismissed (I'm Awake).`);
+
+            // Prepare follow-up "I'm awake!" email link
+            const awakeTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const subject = `I'm Awake! (${state.alarmLabel})`;
+            const body =
+`Hi!
+
+Just letting you know I am awake and turned off my "${state.alarmLabel}" alarm at ${awakeTime}.
+
+Have a great day!`;
+
+            const awakeMailto = `mailto:${encodeURIComponent(state.parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            document.getElementById('awakeMailtoLink').href = awakeMailto;
+            document.getElementById('awakeFollowUpModal').classList.remove('hidden');
+        }
+
+        function handleAwakeEmailSent() {
+            addLogEntry('EMAIL', `Sent follow-up "I'm Awake!" confirmation email to ${state.parentEmail}`);
+            closeAwakeModal();
+        }
+
+        function closeAwakeModal() {
+            document.getElementById('awakeFollowUpModal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 7. COLLAPSIBLE WEBHOOK / EMAILJS CONTROLS
+        // ==========================================
+        function toggleAdvancedWebhook() {
+            const panel = document.getElementById('advancedWebhookPanel');
+            const chevron = document.getElementById('webhookChevron');
+            panel.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function setAutoSendMode(mode, shouldSave = true) {
+            state.autoSendMode = mode;
+            const webhookBtn = document.getElementById('modeWebhookBtn');
+            const emailJsBtn = document.getElementById('modeEmailJsBtn');
+            const webhookFields = document.getElementById('webhookFields');
+            const emailJsFields = document.getElementById('emailJsFields');
+
+            if (mode === 'webhook') {
+                webhookBtn.className = 'py-1.5 px-2.5 rounded-lg font-semibold border text-center transition bg-indigo-600/20 border-indigo-500 text-indigo-300';
+                emailJsBtn.className = 'py-1.5 px-2.5 rounded-lg font-semibold border text-center transition bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200';
+                webhookFields.classList.remove('hidden');
+                emailJsFields.classList.add('hidden');
+            } else {
+                emailJsBtn.className = 'py-1.5 px-2.5 rounded-lg font-semibold border text-center transition bg-indigo-600/20 border-indigo-500 text-indigo-300';
+                webhookBtn.className = 'py-1.5 px-2.5 rounded-lg font-semibold border text-center transition bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200';
+                emailJsFields.classList.remove('hidden');
+                webhookFields.classList.add('hidden');
+            }
+
+            if (shouldSave) saveSettings();
+        }
+
+        // ==========================================
+        // 8. ACTIVITY LOG & TOAST NOTIFICATIONS
+        // ==========================================
+        function addLogEntry(type, message) {
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            state.logs.unshift({ type, message, timestamp });
+            if (state.logs.length > 50) state.logs.pop();
+
+            try {
+                localStorage.setItem('guardianWakeLogs', JSON.stringify(state.logs));
+            } catch (e) {}
+
+            renderActivityLog();
+        }
+
+        function clearActivityLog() {
+            state.logs = [];
+            try {
+                localStorage.removeItem('guardianWakeLogs');
+            } catch (e) {}
+            renderActivityLog();
+            showToast('Activity log cleared', 'info');
+        }
+
+        function renderActivityLog() {
+            const container = document.getElementById('activityLogList');
+            if (!state.logs.length) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-xs text-slate-500">
+                        No alarm or email activity recorded yet. Set an alarm above to begin.
+                    </div>`;
+                return;
+            }
+
+            const badgeStyles = {
+                SET: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
+                TRIGGERED: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                EMAIL: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                WEBHOOK: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                SNOOZED: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                DISMISSED: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+                CANCELLED: 'bg-slate-700/50 text-slate-400 border-slate-600/40',
+                COPIED: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
+                ERROR: 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+            };
+
+            container.innerHTML = state.logs.map(entry => {
+                const style = badgeStyles[entry.type] || badgeStyles.SET;
+                return `
+                    <div class="flex items-start sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 text-xs">
+                        <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+                            <span class="shrink-0 px-2 py-0.5 rounded-md font-mono font-bold text-[10px] border ${style}">
+                                ${entry.type}
+                            </span>
+                            <span class="text-slate-200 break-words">${escapeHtml(entry.message)}</span>
+                        </div>
+                        <span class="shrink-0 font-mono text-[11px] text-slate-500">${entry.timestamp}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showToast(message, variant = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = {
+                info: 'bg-slate-900 border-indigo-500/40 text-slate-100',
+                success: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+                error: 'bg-slate-900 border-rose-500/50 text-rose-200'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[variant] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
