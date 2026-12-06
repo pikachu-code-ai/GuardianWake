@@ -198,37 +198,6 @@
                     </h2>
                     <span class="text-xs text-slate-400">Step 1 of 3</span>
                 </div>
-                                <div class="text-right">
-                                    <div class="text-[11px] text-slate-400 uppercase tracking-wider">Rings in</div>
-                                    <div id="countdownDisplay" class="font-mono text-xl font-bold text-emerald-400 tabular-nums">00:00:00</div>
-                                </div>
-                            </div>
-
-                            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                                <span class="truncate max-w-[200px]" id="scheduledParentPreview">Parent: parent@example.com</span>
-                                <button onclick="cancelAlarm()" class="text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
-                                    Cancel
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. ALARM & PARENT EMAIL CONFIGURATION FORM -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Left Column: Time, Presets, Sound -->
-            <div class="lg:col-span-6 glass-card rounded-2xl p-6 space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <h2 class="text-base font-bold text-white flex items-center gap-2">
-                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        1. Alarm Time & Sound
-                    </h2>
-                    <span class="text-xs text-slate-400">Step 1 of 2</span>
-                </div>
 
                 <!-- Time Picker -->
                 <div class="space-y-2">
@@ -273,24 +242,48 @@
                         class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
                 </div>
 
-                <!-- Ringtone Selector & Volume -->
+                <!-- Ringtone Selector, Randomizer & Volume -->
                 <div class="space-y-3 pt-1">
-                    <div class="flex items-center justify-between">
-                        <label for="soundSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                            Synthesized Ringtone
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="soundSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                            <span>Alarm Sound / Ringtone</span>
+                            <!-- Animated Soundwave Equalizer Indicator -->
+                            <span id="soundEqualizer" class="hidden inline-flex items-end gap-0.5 h-3.5 px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40" aria-hidden="true">
+                                <span class="w-0.5 bg-indigo-400 rounded-full animate-bounce" style="height: 60%; animation-duration: 0.45s;"></span>
+                                <span class="w-0.5 bg-cyan-400 rounded-full animate-bounce" style="height: 100%; animation-duration: 0.35s; animation-delay: 0.1s;"></span>
+                                <span class="w-0.5 bg-indigo-400 rounded-full animate-bounce" style="height: 45%; animation-duration: 0.5s; animation-delay: 0.2s;"></span>
+                                <span class="w-0.5 bg-cyan-400 rounded-full animate-bounce" style="height: 85%; animation-duration: 0.4s; animation-delay: 0.05s;"></span>
+                            </span>
                         </label>
-                        <button type="button" id="testSoundBtn" onclick="toggleTestSound()"
-                            class="text-xs font-semibold px-3 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 transition flex items-center gap-1.5">
-                            <span id="testSoundIcon">🔊</span>
-                            <span id="testSoundLabel">Test Sound</span>
-                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="surpriseMeSound()"
+                                class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 text-violet-300 border border-violet-500/35 transition flex items-center gap-1 cursor-pointer"
+                                title="Pick a random alarm sound and preview it">
+                                <span>Surprise Me 🎲</span>
+                            </button>
+                            <button type="button" id="testSoundBtn" onclick="toggleTestSound()"
+                                class="text-xs font-semibold px-3 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 transition flex items-center gap-1.5 cursor-pointer">
+                                <span id="testSoundIcon">🔊</span>
+                                <span id="testSoundLabel">Test Sound</span>
+                            </button>
+                        </div>
                     </div>
 
                     <select id="soundSelect"
                         class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
-                        <option value="classic">Classic Digital Alarm Beep</option>
-                        <option value="chime">Morning Harmonic Chime</option>
-                        <option value="urgent">Urgent High-Alert Pulse</option>
+                        <optgroup label="😂 Funny & Chaotic Alarms" class="bg-slate-900 text-indigo-300 font-semibold">
+                            <option value="wakeup-shout" class="bg-slate-900 text-white">🗣️ "WAKE UP!!!!! WAKE UP!!!" (Panicked Shouting)</option>
+                            <option value="parent-countdown" class="bg-slate-900 text-white">🚨 "Mom & Dad Are Counting to 3!"</option>
+                            <option value="rooster" class="bg-slate-900 text-white">🐔 Dramatic Barnyard Rooster</option>
+                            <option value="airhorn" class="bg-slate-900 text-white">🎺 Chaotic MLG Airhorn</option>
+                            <option value="alien" class="bg-slate-900 text-white">🛸 Alien Abduction Tractor Beam</option>
+                            <option value="circus" class="bg-slate-900 text-white">🤡 Circus Clown Panic</option>
+                        </optgroup>
+                        <optgroup label="🔔 Classic Tones" class="bg-slate-900 text-slate-300 font-semibold">
+                            <option value="classic-beep" class="bg-slate-900 text-white">⏰ Classic Digital Alarm Beep</option>
+                            <option value="harmonic-chime" class="bg-slate-900 text-white">🎵 Morning Harmonic Chime</option>
+                            <option value="urgent-pulse" class="bg-slate-900 text-white">⚡ Urgent High-Alert Pulse</option>
+                        </optgroup>
                     </select>
 
                     <!-- Volume Slider -->
@@ -374,13 +367,12 @@
                 <div class="space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                            </svg>
-                            3. Parent Email Notification
-                        </h2>
-                        <span class="text-xs text-slate-400">Step 3 of 3</span>
-                    </div>
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg>
+                        3. Parent Email Notification
+                    </h2>
+                    <span class="text-xs text-slate-400">Step 3 of 3</span>
                 </div>
             </div>
 
@@ -392,9 +384,9 @@
                             <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                             </svg>
-                            2. Parent Email Notification
+                            3. Parent Email Notification
                         </h2>
-                        <span class="text-xs text-slate-400">Step 2 of 2</span>
+                        <span class="text-xs text-slate-400">Step 3 of 3</span>
                     </div>
 
                     <!-- Parent Email Input -->
@@ -472,6 +464,11 @@
                                             class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1.5 outline-none">
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Primary Action CTA & Cancel Button -->
                 <div class="pt-2 space-y-2.5">
                     <button type="button" id="setAlarmBtn" onclick="activateAlarm()"
@@ -652,7 +649,7 @@
             alarmLabel: 'Morning Wake-Up',
             parentEmail: '',
             customMessage: '',
-            soundType: 'classic',
+            soundType: 'wakeup-shout',
             volume: 0.85,
             alexaWebhookUrl: '',
             alexaAutoTrigger: true,
@@ -665,15 +662,468 @@
             logs: []
         };
 
-        // Web Audio API variables
+        // Web Audio API & Speech Synthesis variables
         let audioCtx = null;
         let ringInterval = null;
         let testSoundTimeout = null;
+        let activeNodes = [];
+        let cycleCounter = 0;
+
+        // ==========================================
+        // 5. WEB AUDIO API & SPEECH SYNTHESIZER
+        // ==========================================
+        const SOUND_LOOP_DURATIONS = {
+            'wakeup-shout': 3400,
+            'parent-countdown': 4400,
+            'rooster': 3200,
+            'airhorn': 2400,
+            'alien': 4300,
+            'circus': 2600,
+            'classic-beep': 1100,
+            'harmonic-chime': 1300,
+            'urgent-pulse': 1050
+        };
+
+        function unlockAudioContext() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                document.getElementById('audioStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+                document.getElementById('audioStatusText').textContent = 'Audio Ready';
+            } catch (e) {
+                console.error('Web Audio API not supported:', e);
+            }
+        }
+
+        function trackOscillator(osc) {
+            activeNodes.push(osc);
+            osc.onended = () => {
+                activeNodes = activeNodes.filter(n => n !== osc);
+            };
+        }
+
+        function speakAlarmPhrase(text, { rate = 1.15, pitch = 1.2, volume = 1.0 } = {}) {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = rate;
+                utterance.pitch = pitch;
+                utterance.volume = Math.min(1, Math.max(0, volume));
+
+                const voices = window.speechSynthesis.getVoices();
+                const preferredVoice = voices.find(v => /en(-|_)(US|GB)/i.test(v.lang) && /Google|Samantha|Daniel|Alex|Microsoft/i.test(v.name))
+                    || voices.find(v => /^en/i.test(v.lang));
+                if (preferredVoice) utterance.voice = preferredVoice;
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('Speech synthesis unavailable:', e);
+            }
+        }
+
+        function playTonePattern() {
+            unlockAudioContext();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const vol = Math.max(0.001, state.volume);
+            if (state.volume <= 0) return;
+            const type = document.getElementById('soundSelect').value;
+            cycleCounter++;
+
+            if (type === 'wakeup-shout') {
+                // 1. "WAKE UP!!!!! WAKE UP!!!" (Panicked Shouting + frantic alarm synth hits)
+                speakAlarmPhrase('WAKE UP! WAKE UP! WAKE UP! GET OUT OF BED RIGHT NOW!', {
+                    rate: 1.32,
+                    pitch: 1.48,
+                    volume: state.volume
+                });
+
+                const hits = [0, 0.22, 0.44, 0.78, 1.0, 1.22, 1.65, 1.85, 2.05, 2.25, 2.55, 2.75];
+                hits.forEach((offset, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    const baseFreq = idx % 2 === 0 ? 1046.5 : 1318.5;
+                    osc.frequency.setValueAtTime(baseFreq, now + offset);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.18, now + offset + 0.12);
+
+                    gain.gain.setValueAtTime(0.001, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.36, now + offset + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.15);
+                    trackOscillator(osc);
+                });
+
+            } else if (type === 'parent-countdown') {
+                // 2. "Mom & Dad Are Counting to 3!" (Dramatic heartbeat + suspenseful speech)
+                speakAlarmPhrase('One... Two... Two and a half... WAKE UP BEFORE YOUR PARENT GETS THIS EMAIL!', {
+                    rate: 1.12,
+                    pitch: 1.18,
+                    volume: state.volume
+                });
+
+                // Rising tension heartbeat thumps + final alarm sting
+                const beats = [
+                    { t: 0.0, f: 95 }, { t: 0.16, f: 75 },
+                    { t: 0.85, f: 110 }, { t: 1.01, f: 88 },
+                    { t: 1.7, f: 130 }, { t: 1.86, f: 105 }
+                ];
+                beats.forEach(b => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(b.f, now + b.t);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + b.t + 0.14);
+
+                    gain.gain.setValueAtTime(0.001, now + b.t);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.65, now + b.t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + b.t + 0.15);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + b.t);
+                    osc.stop(now + b.t + 0.16);
+                    trackOscillator(osc);
+                });
+
+                // Urgent high sting at 2.45s
+                [0, 0.18, 0.36, 0.54].forEach((dt, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(i === 3 ? 1567.98 : 1174.66, now + 2.45 + dt);
+                    gain.gain.setValueAtTime(0.001, now + 2.45 + dt);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.34, now + 2.45 + dt + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 2.45 + dt + 0.15);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + 2.45 + dt);
+                    osc.stop(now + 2.45 + dt + 0.16);
+                    trackOscillator(osc);
+                });
+
+            } else if (type === 'rooster') {
+                // 3. Dramatic Barnyard Rooster (FM cock-a-doodle-doo + speech)
+                speakAlarmPhrase('Cock-a-doodle-dooooo! Rise and shine!', {
+                    rate: 1.08,
+                    pitch: 1.55,
+                    volume: state.volume
+                });
+
+                const syllables = [
+                    { t: 0.05, dur: 0.16, f1: 520, f2: 780 },
+                    { t: 0.25, dur: 0.14, f1: 620, f2: 880 },
+                    { t: 0.43, dur: 0.16, f1: 740, f2: 980 },
+                    { t: 0.64, dur: 0.95, f1: 1120, f2: 590 } // Long dramatic "dooooo!" drop
+                ];
+
+                syllables.forEach(s => {
+                    const carrier = audioCtx.createOscillator();
+                    const mod = audioCtx.createOscillator();
+                    const modGain = audioCtx.createGain();
+                    const gain = audioCtx.createGain();
+
+                    carrier.type = 'sawtooth';
+                    carrier.frequency.setValueAtTime(s.f1, now + s.t);
+                    carrier.frequency.exponentialRampToValueAtTime(s.f2, now + s.t + s.dur);
+
+                    mod.type = 'sine';
+                    mod.frequency.setValueAtTime(28, now + s.t);
+                    modGain.gain.setValueAtTime(45, now + s.t);
+
+                    mod.connect(modGain);
+                    modGain.connect(carrier.frequency);
+
+                    gain.gain.setValueAtTime(0.001, now + s.t);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.42, now + s.t + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + s.t + s.dur);
+
+                    carrier.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    carrier.start(now + s.t);
+                    mod.start(now + s.t);
+                    carrier.stop(now + s.t + s.dur + 0.02);
+                    mod.stop(now + s.t + s.dur + 0.02);
+                    trackOscillator(carrier);
+                    trackOscillator(mod);
+                });
+
+            } else if (type === 'airhorn') {
+                // 4. Chaotic MLG Airhorn ("BRR-BRR-BRRRRRRR!")
+                const blasts = [
+                    { t: 0.0, dur: 0.20 },
+                    { t: 0.26, dur: 0.20 },
+                    { t: 0.54, dur: 1.15 }
+                ];
+                const chord = [466.16, 587.33, 698.46, 932.33]; // Bb major brassy stack
+
+                blasts.forEach(b => {
+                    chord.forEach(freq => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq * 0.94, now + b.t);
+                        osc.frequency.exponentialRampToValueAtTime(freq, now + b.t + 0.04);
+                        osc.frequency.setValueAtTime(freq, now + b.t + b.dur - 0.14);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 0.86, now + b.t + b.dur);
+
+                        gain.gain.setValueAtTime(0.001, now + b.t);
+                        gain.gain.exponentialRampToValueAtTime(vol * 0.18, now + b.t + 0.02);
+                        gain.gain.setValueAtTime(vol * 0.17, now + b.t + b.dur - 0.06);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + b.t + b.dur);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + b.t);
+                        osc.stop(now + b.t + b.dur + 0.02);
+                        trackOscillator(osc);
+                    });
+                });
+
+            } else if (type === 'alien') {
+                // 5. Alien Abduction Tractor Beam (Sci-fi LFO theremin + robotic voice)
+                speakAlarmPhrase('Greetings human. Your sleep cycle has been terminated. Wake up immediately!', {
+                    rate: 0.94,
+                    pitch: 0.55,
+                    volume: state.volume
+                });
+
+                const carrier = audioCtx.createOscillator();
+                const lfo = audioCtx.createOscillator();
+                const lfoGain = audioCtx.createGain();
+                const gain = audioCtx.createGain();
+
+                carrier.type = 'sine';
+                carrier.frequency.setValueAtTime(320, now);
+                carrier.frequency.exponentialRampToValueAtTime(1480, now + 1.9);
+                carrier.frequency.exponentialRampToValueAtTime(420, now + 3.6);
+
+                lfo.type = 'sine';
+                lfo.frequency.setValueAtTime(9, now);
+                lfo.frequency.linearRampToValueAtTime(18, now + 2.0);
+                lfoGain.gain.setValueAtTime(95, now);
+
+                lfo.connect(lfoGain);
+                lfoGain.connect(carrier.frequency);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(vol * 0.45, now + 0.15);
+                gain.gain.setValueAtTime(vol * 0.42, now + 3.2);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 3.7);
+
+                carrier.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                carrier.start(now);
+                lfo.start(now);
+                carrier.stop(now + 3.75);
+                lfo.stop(now + 3.75);
+                trackOscillator(carrier);
+                trackOscillator(lfo);
+
+            } else if (type === 'circus') {
+                // 6. Circus Clown Panic (Bouncy calliope + comedic slide whistles)
+                const calliope = [
+                    { f: 523.25, t: 0.00 }, { f: 659.25, t: 0.13 }, { f: 783.99, t: 0.26 }, { f: 1046.50, t: 0.39 },
+                    { f: 987.77, t: 0.52 }, { f: 783.99, t: 0.65 }, { f: 659.25, t: 0.78 }, { f: 587.33, t: 0.91 },
+                    { f: 698.46, t: 1.04 }, { f: 880.00, t: 1.17 }, { f: 1046.50, t: 1.30 }
+                ];
+                calliope.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, now + n.t);
+                    gain.gain.setValueAtTime(0.001, now + n.t);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.45, now + n.t + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + 0.11);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + 0.12);
+                    trackOscillator(osc);
+                });
+
+                // Comedic upward & downward slide whistle swoops
+                const slideUp = audioCtx.createOscillator();
+                const slideUpGain = audioCtx.createGain();
+                slideUp.type = 'sine';
+                slideUp.frequency.setValueAtTime(480, now + 1.48);
+                slideUp.frequency.exponentialRampToValueAtTime(1950, now + 1.85);
+                slideUpGain.gain.setValueAtTime(0.001, now + 1.48);
+                slideUpGain.gain.exponentialRampToValueAtTime(vol * 0.42, now + 1.52);
+                slideUpGain.gain.exponentialRampToValueAtTime(0.001, now + 1.88);
+                slideUp.connect(slideUpGain);
+                slideUpGain.connect(audioCtx.destination);
+                slideUp.start(now + 1.48);
+                slideUp.stop(now + 1.9);
+                trackOscillator(slideUp);
+
+                const slideDown = audioCtx.createOscillator();
+                const slideDownGain = audioCtx.createGain();
+                slideDown.type = 'sine';
+                slideDown.frequency.setValueAtTime(1850, now + 1.94);
+                slideDown.frequency.exponentialRampToValueAtTime(340, now + 2.38);
+                slideDownGain.gain.setValueAtTime(0.001, now + 1.94);
+                slideDownGain.gain.exponentialRampToValueAtTime(vol * 0.42, now + 1.98);
+                slideDownGain.gain.exponentialRampToValueAtTime(0.001, now + 2.40);
+                slideDown.connect(slideDownGain);
+                slideDownGain.connect(audioCtx.destination);
+                slideDown.start(now + 1.94);
+                slideDown.stop(now + 2.42);
+                trackOscillator(slideDown);
+
+            } else if (type === 'classic-beep') {
+                // 7. Classic Digital Alarm Beep (4 square-wave beeps)
+                const freqs = [880, 880, 880, 880];
+                freqs.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.35, now + idx * 0.16 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.11);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.16);
+                    osc.stop(now + idx * 0.16 + 0.12);
+                    trackOscillator(osc);
+                });
+
+            } else if (type === 'harmonic-chime') {
+                // 8. Morning Harmonic Chime (Warm sine/triangle arpeggio C5 - E5 - G5 - B5)
+                const notes = [523.25, 659.25, 783.99, 987.77];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.55, now + idx * 0.18 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.18);
+                    osc.stop(now + idx * 0.18 + 0.48);
+                    trackOscillator(osc);
+                });
+
+            } else if (type === 'urgent-pulse') {
+                // 9. Urgent High-Alert Pulse (Alternating dual-tone emergency pulse)
+                const pattern = [960, 1280, 960, 1280, 960, 1280];
+                pattern.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.35, now + idx * 0.12 + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.10);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.11);
+                    trackOscillator(osc);
+                });
+            }
+        }
+
+        function startRingtone(isPreview = false) {
+            stopRingtone();
+            const type = document.getElementById('soundSelect').value;
+            const intervalMs = SOUND_LOOP_DURATIONS[type] || 1500;
+
+            playTonePattern();
+            ringInterval = setInterval(playTonePattern, intervalMs);
+
+            if (isPreview) {
+                state.isTestingSound = true;
+                document.getElementById('testSoundIcon').textContent = '⏹️';
+                document.getElementById('testSoundLabel').textContent = 'Stop Preview';
+                document.getElementById('soundEqualizer').classList.remove('hidden');
+
+                const previewDuration = Math.max(4800, intervalMs + 600);
+                testSoundTimeout = setTimeout(() => {
+                    stopRingtone();
+                }, previewDuration);
+            }
+        }
+
+        function stopRingtone() {
+            if (ringInterval) {
+                clearInterval(ringInterval);
+                ringInterval = null;
+            }
+            if (testSoundTimeout) {
+                clearTimeout(testSoundTimeout);
+                testSoundTimeout = null;
+            }
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            } catch (e) {}
+
+            // Immediately stop any active oscillators
+            activeNodes.forEach(node => {
+                try { node.stop(); } catch (e) {}
+            });
+            activeNodes = [];
+
+            state.isTestingSound = false;
+            document.getElementById('testSoundIcon').textContent = '🔊';
+            document.getElementById('testSoundLabel').textContent = 'Test Sound';
+            document.getElementById('soundEqualizer').classList.add('hidden');
+        }
+
+        function toggleTestSound() {
+            if (state.isTestingSound) {
+                stopRingtone();
+            } else {
+                startRingtone(true);
+            }
+        }
+
+        function surpriseMeSound() {
+            const selectEl = document.getElementById('soundSelect');
+            const options = [...selectEl.options];
+            if (options.length <= 1) return;
+
+            let chosen = options[Math.floor(Math.random() * options.length)];
+            if (chosen.value === selectEl.value) {
+                const others = options.filter(o => o.value !== selectEl.value);
+                chosen = others[Math.floor(Math.random() * others.length)];
+            }
+
+            selectEl.value = chosen.value;
+            state.soundType = chosen.value;
+            saveSettings();
+            showToast(`🎲 Selected: ${chosen.textContent.trim()}`, 'info');
+            startRingtone(true);
+        }
 
         // ==========================================
         // 2. INITIALIZATION & LOCAL STORAGE
         // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             loadSavedSettings();
             if (!state.alarmActive) {
                 setDefaultTimeInput();
@@ -741,8 +1191,17 @@
                     document.getElementById('customMessageInput').value = saved.customMessage;
                 }
                 if (saved.soundType) {
-                    state.soundType = saved.soundType;
-                    document.getElementById('soundSelect').value = saved.soundType;
+                    const legacyMap = {
+                        classic: 'classic-beep',
+                        chime: 'harmonic-chime',
+                        urgent: 'urgent-pulse'
+                    };
+                    const normalizedSound = legacyMap[saved.soundType] || saved.soundType;
+                    const selectEl = document.getElementById('soundSelect');
+                    if ([...selectEl.options].some(opt => opt.value === normalizedSound)) {
+                        state.soundType = normalizedSound;
+                        selectEl.value = normalizedSound;
+                    }
                 }
                 if (typeof saved.volume === 'number') {
                     state.volume = saved.volume;
@@ -905,128 +1364,6 @@
             unlockAudioContext();
             document.getElementById('alarmTimeInput').value = time24Str;
             showToast('Alarm time set to 7:00 AM', 'info');
-        }
-
-        // ==========================================
-        // 5. WEB AUDIO API SYNTHESIZER
-        // ==========================================
-        function unlockAudioContext() {
-            try {
-                if (!audioCtx) {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-                document.getElementById('audioStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-                document.getElementById('audioStatusText').textContent = 'Audio Ready';
-            } catch (e) {
-                console.error('Web Audio API not supported:', e);
-            }
-        }
-
-        function playTonePattern() {
-            unlockAudioContext();
-            if (!audioCtx) return;
-
-            const now = audioCtx.currentTime;
-            const vol = Math.max(0.001, state.volume);
-            if (state.volume <= 0) return;
-            const type = document.getElementById('soundSelect').value;
-
-            if (type === 'classic') {
-                // Classic 4-beep digital alarm pulse
-                const freqs = [880, 880, 880, 880];
-                freqs.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-                    gain.gain.exponentialRampToValueAtTime(vol * 0.35, now + idx * 0.16 + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.11);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.16);
-                    osc.stop(now + idx * 0.16 + 0.12);
-                });
-            } else if (type === 'chime') {
-                // Warm rising harmonic arpeggio (C5 - E5 - G5 - B5)
-                const notes = [523.25, 659.25, 783.99, 987.77];
-                notes.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.18);
-
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.18);
-                    gain.gain.exponentialRampToValueAtTime(vol * 0.55, now + idx * 0.18 + 0.04);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.45);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.18);
-                    osc.stop(now + idx * 0.18 + 0.48);
-                });
-            } else if (type === 'urgent') {
-                // High-urgency alternating dual-tone siren
-                const pattern = [960, 1280, 960, 1280, 960, 1280];
-                pattern.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
-                    gain.gain.exponentialRampToValueAtTime(vol * 0.35, now + idx * 0.12 + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.10);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.12);
-                    osc.stop(now + idx * 0.12 + 0.11);
-                });
-            }
-        }
-
-        function startRingtone(isPreview = false) {
-            stopRingtone();
-            playTonePattern();
-            ringInterval = setInterval(playTonePattern, 1100);
-
-            if (isPreview) {
-                state.isTestingSound = true;
-                document.getElementById('testSoundIcon').textContent = '⏹️';
-                document.getElementById('testSoundLabel').textContent = 'Stop Test';
-                testSoundTimeout = setTimeout(() => {
-                    stopRingtone();
-                }, 4500);
-            }
-        }
-
-        function stopRingtone() {
-            if (ringInterval) {
-                clearInterval(ringInterval);
-                ringInterval = null;
-            }
-            if (testSoundTimeout) {
-                clearTimeout(testSoundTimeout);
-                testSoundTimeout = null;
-            }
-            state.isTestingSound = false;
-            document.getElementById('testSoundIcon').textContent = '🔊';
-            document.getElementById('testSoundLabel').textContent = 'Test Sound';
-        }
-
-        function toggleTestSound() {
-            if (state.isTestingSound) {
-                stopRingtone();
-            } else {
-                startRingtone(true);
-            }
         }
 
         // ==========================================
@@ -1330,52 +1667,6 @@
                 alexaBadge.textContent = 'Alexa Error';
                 alexaText.textContent = `Alexa webhook failed (${err.message}). Click "Trigger Alexa Again" to retry.`;
                 addLogEntry('ERROR', `Alexa auto-trigger failed: ${err.message}`);
-            }
-        }
-
-        function triggerAlarm() {
-            state.alarmRinging = true;
-            state.alarmActive = false;
-            updateStatusUI();
-
-            // 1. Start loud Web Audio API ringtone
-            startRingtone(false);
-
-            // 2. Build email subject, body, and mailto URL
-            const emailPayload = buildParentAlertEmail();
-
-            // 3. Populate Ringing Modal
-            document.getElementById('modalAlarmTime').textContent = state.alarmTimeStr;
-            document.getElementById('modalAlarmLabel').textContent = state.alarmLabel;
-            document.getElementById('modalParentEmail').textContent = state.parentEmail;
-            document.getElementById('modalMailtoLink').href = emailPayload.mailtoUrl;
-            document.getElementById('copyBtnText').textContent = 'Copy Alert Message';
-
-            const deliveryBadge = document.getElementById('modalEmailDeliveryBadge');
-            const webhookStatusText = document.getElementById('modalWebhookStatusText');
-
-            deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-            deliveryBadge.textContent = 'Mailto Triggered';
-            webhookStatusText.textContent = 'We attempted to open your email client automatically. If your browser blocked the popup, click "Send Email to Parent Now" below:';
-
-            document.getElementById('ringingModal').classList.remove('hidden');
-
-            addLogEntry('TRIGGERED', `Alarm rang at ${state.alarmTimeStr} ("${state.alarmLabel}")!`);
-
-            // 4. Automatically trigger Background Webhook/EmailJS if configured
-            triggerBackgroundAutoSend(emailPayload);
-
-            // 5. Automatically attempt mailto: redirect
-            try {
-                const mailLink = document.createElement('a');
-                mailLink.href = emailPayload.mailtoUrl;
-                mailLink.style.display = 'none';
-                document.body.appendChild(mailLink);
-                mailLink.click();
-                document.body.removeChild(mailLink);
-                addLogEntry('EMAIL', `Initiated automatic mailto alert to ${state.parentEmail}`);
-            } catch (err) {
-                console.warn('Automatic mailto redirect prevented by browser:', err);
             }
         }
 
