@@ -85,9 +85,9 @@
                 <div>
                     <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
                         GuardianWake
-                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Parent Alert</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Parent + Alexa</span>
                     </h1>
-                    <p class="text-xs text-slate-400 hidden sm:block">Smart web alarm with automatic parent email notification</p>
+                    <p class="text-xs text-slate-400 hidden sm:block">Smart web alarm with parent email &amp; Alexa routine notifications</p>
                 </div>
             </div>
 
@@ -155,8 +155,49 @@
                             <div class="flex items-baseline justify-between">
                                 <div>
                                     <div id="scheduledTimeText" class="text-2xl font-bold text-white font-mono">07:00 AM</div>
-                                    <div id="scheduledLabelText" class="text-xs text-indigo-300 font-medium truncate max-w-[180px]">Wake up for school</div>
+                                    <div id="scheduledLabelText" class="text-xs text-indigo-300 font-medium truncate max-w-[180px]">Morning Wake-Up</div>
                                 </div>
+                                <div class="text-right">
+                                    <div class="text-[11px] text-slate-400 uppercase tracking-wider">Rings in</div>
+                                    <div id="countdownDisplay" class="font-mono text-xl font-bold text-emerald-400 tabular-nums">00:00:00</div>
+                                </div>
+                            </div>
+
+                            <!-- Active Integration Pills -->
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span id="activeParentBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 truncate max-w-[210px]">
+                                    ✉️ Parent Ready
+                                </span>
+                                <span id="activeAlexaBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                    🔊 Alexa Ready
+                                </span>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                                <span class="truncate max-w-[210px]" id="scheduledParentPreview">Parent: parent@example.com</span>
+                                <button onclick="cancelAlarm()" class="text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ALARM, ALEXA & PARENT EMAIL CONFIGURATION GRID -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Column: Time, Presets, Sound -->
+            <div class="lg:col-span-6 glass-card rounded-2xl p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        1. Alarm Time &amp; Sound
+                    </h2>
+                    <span class="text-xs text-slate-400">Step 1 of 3</span>
+                </div>
                                 <div class="text-right">
                                     <div class="text-[11px] text-slate-400 uppercase tracking-wider">Rings in</div>
                                     <div id="countdownDisplay" class="font-mono text-xl font-bold text-emerald-400 tabular-nums">00:00:00</div>
@@ -228,7 +269,7 @@
                     <label for="alarmLabelInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
                         Alarm Label
                     </label>
-                    <input type="text" id="alarmLabelInput" placeholder="e.g., Wake up for school" value="Wake up for school"
+                    <input type="text" id="alarmLabelInput" placeholder="e.g., Morning Wake-Up" value="Morning Wake-Up"
                         class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
                 </div>
 
@@ -257,9 +298,88 @@
                         <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
                         </svg>
-                        <input type="range" id="volumeSlider" min="0.1" max="1" step="0.05" value="0.85"
+                        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.85"
                             class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
                         <span id="volumePercentText" class="text-xs font-mono text-slate-300 w-9 text-right">85%</span>
+                    </div>
+                </div>
+
+                <!-- Dedicated Alexa / Voice Monkey Integration Card -->
+                <div class="rounded-2xl bg-slate-900/85 border border-cyan-500/30 p-4 space-y-3.5 shadow-inner">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <!-- Smart Speaker / Alexa Ring Icon -->
+                            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                                </svg>
+                            </span>
+                            <span>2. Alexa / Voice Monkey Integration</span>
+                        </h3>
+                        <span id="alexaTestStatusPill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                            Ready
+                        </span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="alexaWebhookInput" class="block text-xs font-semibold uppercase tracking-wider text-cyan-200/90">
+                            Alexa / Voice Monkey Webhook URL
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="url" id="alexaWebhookInput"
+                                placeholder="https://api-v3.voicemonkey.io/trigger?token=YOUR_TOKEN&device=YOUR_DEVICE"
+                                class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/25 text-white text-xs font-mono px-3.5 py-2.5 outline-none transition">
+                            <button type="button" id="testAlexaBtn" onclick="testAlexaTrigger()"
+                                class="shrink-0 px-3.5 py-2.5 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 active:scale-[0.98] text-cyan-200 border border-cyan-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                <span>🔊 Test Alexa Trigger</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Auto-trigger checkbox -->
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+                        <input type="checkbox" id="alexaAutoTriggerCheckbox" checked
+                            class="w-4 h-4 rounded border-slate-600 bg-slate-950 text-cyan-500 focus:ring-cyan-500/30 cursor-pointer">
+                        <span class="text-xs font-medium text-slate-300">Automatically trigger Alexa when alarm rings</span>
+                    </label>
+
+                    <!-- Expandable 3-Step Alexa Setup Guide -->
+                    <div class="rounded-xl border border-slate-800 bg-slate-950/70 overflow-hidden">
+                        <button type="button" onclick="toggleAlexaGuide()"
+                            class="w-full px-3.5 py-2 flex items-center justify-between text-left text-xs font-semibold text-cyan-300 hover:bg-slate-900 transition">
+                            <span>ℹ️ How to connect Alexa in 3 steps</span>
+                            <svg id="alexaGuideChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+                        <div id="alexaGuidePanel" class="hidden px-3.5 pb-3 pt-2 border-t border-slate-800/80 text-xs text-slate-300 space-y-2 leading-relaxed">
+                            <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+                                <li>
+                                    <strong class="text-white">Create a Voice Monkey Trigger:</strong> Enable the free <em>Voice Monkey</em> skill in your Alexa app, sign in at <span class="font-mono text-cyan-300">voicemonkey.io</span>, and create a Routine Trigger device.
+                                </li>
+                                <li>
+                                    <strong class="text-white">Build an Alexa Routine:</strong> Open the Alexa app → <em>More → Routines → +</em>. Set <strong>When this happens</strong> to your new Voice Monkey trigger, and set <strong>Add action</strong> to play an alarm sound, raise volume, or speak a wake-up message.
+                                </li>
+                                <li>
+                                    <strong class="text-white">Paste Trigger URL Above:</strong> Copy your URL (<code class="text-cyan-300">https://api-v3.voicemonkey.io/trigger?token=...&amp;device=...</code>) into the field above and click <strong>Test Alexa Trigger</strong>.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Parent Email Alert Settings -->
+            <div class="lg:col-span-6 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                            </svg>
+                            3. Parent Email Notification
+                        </h2>
+                        <span class="text-xs text-slate-400">Step 3 of 3</span>
                     </div>
                 </div>
             </div>
@@ -302,7 +422,7 @@
                             class="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60 transition">
                             <span class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
-                                Optional: Background Webhook / EmailJS Auto-Send
+                                Optional: Parent Email JSON Webhook / EmailJS Auto-Send
                             </span>
                             <svg id="webhookChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
@@ -352,19 +472,19 @@
                                             class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1.5 outline-none">
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Primary Action CTA -->
-                <div class="pt-2">
+                <!-- Primary Action CTA & Cancel Button -->
+                <div class="pt-2 space-y-2.5">
                     <button type="button" id="setAlarmBtn" onclick="activateAlarm()"
                         class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
                         </svg>
-                        <span>Set Alarm & Arm Parent Alert</span>
+                        <span>Set &amp; Arm Alarm</span>
+                    </button>
+
+                    <button type="button" id="formCancelAlarmBtn" onclick="cancelAlarm()"
+                        class="hidden w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                        Cancel Armed Alarm
                     </button>
                 </div>
             </div>
@@ -410,7 +530,29 @@
                     Alarm Ringing!
                 </div>
                 <div id="modalAlarmTime" class="font-mono text-4xl sm:text-5xl font-extrabold text-white pt-1">07:00 AM</div>
-                <div id="modalAlarmLabel" class="text-base sm:text-lg font-semibold text-indigo-300">Wake up for school</div>
+                <div id="modalAlarmLabel" class="text-base sm:text-lg font-semibold text-indigo-300">Morning Wake-Up</div>
+            </div>
+
+            <!-- Alexa / Voice Monkey Trigger Status Box -->
+            <div class="rounded-2xl bg-slate-950/90 border border-cyan-500/30 p-4 text-left space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-cyan-400">🔊</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-cyan-200">Alexa / Voice Monkey Routine</span>
+                    </div>
+                    <span id="modalAlexaDeliveryBadge" class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                        No Alexa URL set
+                    </span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <p id="modalAlexaStatusText" class="text-xs text-slate-400">
+                        Configure a Voice Monkey URL to automatically trigger your Echo alarm routine.
+                    </p>
+                    <button type="button" id="modalTriggerAlexaAgainBtn" onclick="manualRetriggerAlexa()"
+                        class="hidden shrink-0 px-3 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 text-xs font-bold transition">
+                        Trigger Alexa Again
+                    </button>
+                </div>
             </div>
 
             <!-- Parent Email Alert Status Box -->
@@ -453,11 +595,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button type="button" onclick="snoozeAlarm()"
                     class="py-3.5 px-5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-sm transition">
-                    💤 Snooze (5 min)
+                    💤 Snooze 5 Min
                 </button>
                 <button type="button" onclick="dismissAlarm()"
                     class="py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
-                    ✅ I'm Awake (Dismiss)
+                    ✅ I'm Awake — Dismiss Alarm
                 </button>
             </div>
         </div>
@@ -507,11 +649,13 @@
             alarmRinging: false,
             targetTimestamp: null, // Epoch ms when alarm should ring
             alarmTimeStr: '',      // Formatted display string (e.g., "07:00:00 AM")
-            alarmLabel: 'Wake up for school',
+            alarmLabel: 'Morning Wake-Up',
             parentEmail: '',
             customMessage: '',
             soundType: 'classic',
             volume: 0.85,
+            alexaWebhookUrl: '',
+            alexaAutoTrigger: true,
             autoSendMode: 'webhook', // 'webhook' or 'emailjs'
             webhookUrl: '',
             emailJsServiceId: '',
@@ -531,8 +675,11 @@
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedSettings();
-            setDefaultTimeInput();
+            if (!state.alarmActive) {
+                setDefaultTimeInput();
+            }
             renderActivityLog();
+            updateStatusUI();
             startClockLoop();
 
             // Event listeners for live input persistence & UI updates
@@ -551,10 +698,29 @@
                 }
             });
 
-            ['parentEmailInput', 'alarmLabelInput', 'customMessageInput', 'webhookUrlInput', 'emailJsServiceId', 'emailJsTemplateId', 'emailJsPublicKey'].forEach(id => {
+            document.getElementById('alexaAutoTriggerCheckbox').addEventListener('change', (e) => {
+                state.alexaAutoTrigger = e.target.checked;
+                saveSettings();
+                updateStatusUI();
+            });
+
+            [
+                'parentEmailInput',
+                'alarmLabelInput',
+                'customMessageInput',
+                'alexaWebhookInput',
+                'webhookUrlInput',
+                'emailJsServiceId',
+                'emailJsTemplateId',
+                'emailJsPublicKey'
+            ].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
-                    el.addEventListener('input', saveSettings);
+                    el.addEventListener('input', () => {
+                        state.alexaWebhookUrl = document.getElementById('alexaWebhookInput').value.trim();
+                        saveSettings();
+                        if (state.alarmActive) updateStatusUI();
+                    });
                 }
             });
         });
@@ -562,9 +728,18 @@
         function loadSavedSettings() {
             try {
                 const saved = JSON.parse(localStorage.getItem('guardianWakeSettings') || '{}');
-                if (saved.parentEmail) document.getElementById('parentEmailInput').value = saved.parentEmail;
-                if (saved.alarmLabel) document.getElementById('alarmLabelInput').value = saved.alarmLabel;
-                if (saved.customMessage) document.getElementById('customMessageInput').value = saved.customMessage;
+                if (saved.parentEmail) {
+                    state.parentEmail = saved.parentEmail;
+                    document.getElementById('parentEmailInput').value = saved.parentEmail;
+                }
+                if (saved.alarmLabel) {
+                    state.alarmLabel = saved.alarmLabel;
+                    document.getElementById('alarmLabelInput').value = saved.alarmLabel;
+                }
+                if (saved.customMessage) {
+                    state.customMessage = saved.customMessage;
+                    document.getElementById('customMessageInput').value = saved.customMessage;
+                }
                 if (saved.soundType) {
                     state.soundType = saved.soundType;
                     document.getElementById('soundSelect').value = saved.soundType;
@@ -574,13 +749,41 @@
                     document.getElementById('volumeSlider').value = saved.volume;
                     document.getElementById('volumePercentText').textContent = `${Math.round(saved.volume * 100)}%`;
                 }
+                if (saved.alexaWebhookUrl) {
+                    state.alexaWebhookUrl = saved.alexaWebhookUrl;
+                    document.getElementById('alexaWebhookInput').value = saved.alexaWebhookUrl;
+                }
+                if (typeof saved.alexaAutoTrigger === 'boolean') {
+                    state.alexaAutoTrigger = saved.alexaAutoTrigger;
+                    document.getElementById('alexaAutoTriggerCheckbox').checked = saved.alexaAutoTrigger;
+                }
                 if (saved.autoSendMode) {
                     setAutoSendMode(saved.autoSendMode, false);
                 }
-                if (saved.webhookUrl) document.getElementById('webhookUrlInput').value = saved.webhookUrl;
-                if (saved.emailJsServiceId) document.getElementById('emailJsServiceId').value = saved.emailJsServiceId;
-                if (saved.emailJsTemplateId) document.getElementById('emailJsTemplateId').value = saved.emailJsTemplateId;
-                if (saved.emailJsPublicKey) document.getElementById('emailJsPublicKey').value = saved.emailJsPublicKey;
+                if (saved.webhookUrl) {
+                    state.webhookUrl = saved.webhookUrl;
+                    document.getElementById('webhookUrlInput').value = saved.webhookUrl;
+                }
+                if (saved.emailJsServiceId) {
+                    state.emailJsServiceId = saved.emailJsServiceId;
+                    document.getElementById('emailJsServiceId').value = saved.emailJsServiceId;
+                }
+                if (saved.emailJsTemplateId) {
+                    state.emailJsTemplateId = saved.emailJsTemplateId;
+                    document.getElementById('emailJsTemplateId').value = saved.emailJsTemplateId;
+                }
+                if (saved.emailJsPublicKey) {
+                    state.emailJsPublicKey = saved.emailJsPublicKey;
+                    document.getElementById('emailJsPublicKey').value = saved.emailJsPublicKey;
+                }
+
+                // Restore active alarm state across page reloads
+                if (saved.alarmActive && saved.targetTimestamp) {
+                    state.alarmActive = true;
+                    state.targetTimestamp = saved.targetTimestamp;
+                    state.alarmTimeStr = saved.alarmTimeStr || formatDisplay12Hour(new Date(saved.targetTimestamp));
+                    document.getElementById('alarmTimeInput').value = formatTimeInput24(new Date(saved.targetTimestamp));
+                }
 
                 const savedLogs = JSON.parse(localStorage.getItem('guardianWakeLogs') || '[]');
                 if (Array.isArray(savedLogs)) {
@@ -594,11 +797,16 @@
         function saveSettings() {
             try {
                 const payload = {
+                    alarmActive: state.alarmActive,
+                    targetTimestamp: state.targetTimestamp,
+                    alarmTimeStr: state.alarmTimeStr,
                     parentEmail: document.getElementById('parentEmailInput').value.trim(),
                     alarmLabel: document.getElementById('alarmLabelInput').value.trim(),
                     customMessage: document.getElementById('customMessageInput').value.trim(),
                     soundType: document.getElementById('soundSelect').value,
                     volume: parseFloat(document.getElementById('volumeSlider').value),
+                    alexaWebhookUrl: document.getElementById('alexaWebhookInput').value.trim(),
+                    alexaAutoTrigger: document.getElementById('alexaAutoTriggerCheckbox').checked,
                     autoSendMode: state.autoSendMode,
                     webhookUrl: document.getElementById('webhookUrlInput').value.trim(),
                     emailJsServiceId: document.getElementById('emailJsServiceId').value.trim(),
@@ -723,7 +931,8 @@
             if (!audioCtx) return;
 
             const now = audioCtx.currentTime;
-            const vol = state.volume;
+            const vol = Math.max(0.001, state.volume);
+            if (state.volume <= 0) return;
             const type = document.getElementById('soundSelect').value;
 
             if (type === 'classic') {
@@ -821,7 +1030,101 @@
         }
 
         // ==========================================
-        // 6. ARMING, TRIGGERING, SNOOZING & DISMISSING
+        // 6. ALEXA / VOICE MONKEY WEBHOOK HELPERS
+        // ==========================================
+        function isValidHttpUrl(str) {
+            try {
+                const parsed = new URL(str);
+                return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function toggleAlexaGuide() {
+            const panel = document.getElementById('alexaGuidePanel');
+            const chevron = document.getElementById('alexaGuideChevron');
+            panel.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        async function dispatchAlexaWebhook(url) {
+            // Try standard CORS fetch first; fall back to no-cors if Voice Monkey / endpoint doesn't return CORS headers
+            try {
+                const res = await fetch(url, { method: 'GET' });
+                return { ok: res.ok, mode: 'cors', status: res.status };
+            } catch (corsErr) {
+                await fetch(url, { method: 'GET', mode: 'no-cors' });
+                return { ok: true, mode: 'no-cors', status: 0 };
+            }
+        }
+
+        async function testAlexaTrigger() {
+            const url = document.getElementById('alexaWebhookInput').value.trim();
+            const pill = document.getElementById('alexaTestStatusPill');
+            const btn = document.getElementById('testAlexaBtn');
+
+            if (!url || !isValidHttpUrl(url)) {
+                pill.classList.remove('hidden');
+                pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                pill.textContent = 'Invalid URL';
+                showToast('Enter a valid http:// or https:// Voice Monkey URL first.', 'error');
+                document.getElementById('alexaWebhookInput').focus();
+                return;
+            }
+
+            state.alexaWebhookUrl = url;
+            saveSettings();
+
+            pill.classList.remove('hidden');
+            pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            pill.textContent = 'Sending...';
+            btn.disabled = true;
+
+            try {
+                await dispatchAlexaWebhook(url);
+                pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                pill.textContent = 'Alexa Routine Triggered!';
+                addLogEntry('ALEXA', 'Test trigger sent to Alexa / Voice Monkey webhook.');
+                showToast('Alexa Routine Triggered! Check your Echo device.', 'success');
+            } catch (err) {
+                pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                pill.textContent = 'Request Failed';
+                addLogEntry('ERROR', `Alexa test trigger failed: ${err.message}`);
+                showToast(`Alexa trigger error: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function manualRetriggerAlexa() {
+            const url = state.alexaWebhookUrl || document.getElementById('alexaWebhookInput').value.trim();
+            if (!url || !isValidHttpUrl(url)) {
+                showToast('No valid Alexa webhook URL configured.', 'error');
+                return;
+            }
+
+            const badge = document.getElementById('modalAlexaDeliveryBadge');
+            const statusText = document.getElementById('modalAlexaStatusText');
+            badge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            badge.textContent = 'Triggering...';
+
+            try {
+                await dispatchAlexaWebhook(url);
+                badge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+                badge.textContent = 'Alexa Triggered ✓';
+                statusText.textContent = 'Alexa routine webhook re-triggered successfully!';
+                addLogEntry('ALEXA', 'Manually re-triggered Alexa routine from ringing modal.');
+                showToast('Alexa routine triggered again!', 'success');
+            } catch (err) {
+                badge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                badge.textContent = 'Trigger Failed';
+                statusText.textContent = `Could not reach Alexa webhook: ${err.message}`;
+            }
+        }
+
+        // ==========================================
+        // 7. ARMING, TRIGGERING, SNOOZING & DISMISSING
         // ==========================================
         function validateEmail(email) {
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -833,8 +1136,10 @@
 
             const timeVal = document.getElementById('alarmTimeInput').value;
             const parentEmail = document.getElementById('parentEmailInput').value.trim();
-            const label = document.getElementById('alarmLabelInput').value.trim() || 'Alarm';
+            const label = document.getElementById('alarmLabelInput').value.trim() || 'Morning Wake-Up';
             const customMsg = document.getElementById('customMessageInput').value.trim();
+            const alexaUrl = document.getElementById('alexaWebhookInput').value.trim();
+            const alexaAuto = document.getElementById('alexaAutoTriggerCheckbox').checked;
             const emailErrEl = document.getElementById('emailErrorMsg');
 
             if (!timeVal) {
@@ -849,6 +1154,12 @@
                 return;
             }
             emailErrEl.classList.add('hidden');
+
+            if (alexaUrl && !isValidHttpUrl(alexaUrl)) {
+                showToast('Alexa Webhook URL must start with http:// or https://', 'error');
+                document.getElementById('alexaWebhookInput').focus();
+                return;
+            }
 
             // Parse HH:MM or HH:MM:SS into next upcoming Date
             const parts = timeVal.split(':').map(Number);
@@ -868,7 +1179,8 @@
             state.alarmLabel = label;
             state.parentEmail = parentEmail;
             state.customMessage = customMsg;
-            state.autoSendMode = state.autoSendMode;
+            state.alexaWebhookUrl = alexaUrl;
+            state.alexaAutoTrigger = alexaAuto;
             state.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
             state.emailJsServiceId = document.getElementById('emailJsServiceId').value.trim();
             state.emailJsTemplateId = document.getElementById('emailJsTemplateId').value.trim();
@@ -877,7 +1189,8 @@
             saveSettings();
             updateStatusUI();
 
-            addLogEntry('SET', `Alarm set for ${state.alarmTimeStr} ("${state.alarmLabel}") — Parent: ${state.parentEmail}`);
+            const alexaNote = (alexaUrl && alexaAuto) ? ' + Alexa Armed' : '';
+            addLogEntry('SET', `Alarm set for ${state.alarmTimeStr} ("${state.alarmLabel}") — Parent: ${state.parentEmail}${alexaNote}`);
             showToast(`Alarm armed for ${state.alarmTimeStr}`, 'success');
         }
 
@@ -886,6 +1199,7 @@
             state.alarmRinging = false;
             state.targetTimestamp = null;
             stopRingtone();
+            saveSettings();
             updateStatusUI();
             addLogEntry('CANCELLED', 'Scheduled alarm was cancelled.');
             showToast('Alarm cancelled', 'info');
@@ -896,6 +1210,8 @@
             const badge = document.getElementById('alarmBadge');
             const inactiveView = document.getElementById('statusInactiveView');
             const activeView = document.getElementById('statusActiveView');
+            const formCancelBtn = document.getElementById('formCancelAlarmBtn');
+            const alexaBadge = document.getElementById('activeAlexaBadge');
 
             if (state.alarmActive) {
                 card.className = 'rounded-2xl bg-indigo-950/50 border border-indigo-500/50 p-5 transition-all duration-300 shadow-lg shadow-indigo-500/10';
@@ -903,16 +1219,117 @@
                 badge.textContent = 'Armed & Active';
                 inactiveView.classList.add('hidden');
                 activeView.classList.remove('hidden');
+                formCancelBtn.classList.remove('hidden');
 
                 document.getElementById('scheduledTimeText').textContent = state.alarmTimeStr;
                 document.getElementById('scheduledLabelText').textContent = state.alarmLabel;
                 document.getElementById('scheduledParentPreview').textContent = `Parent: ${state.parentEmail}`;
+
+                if (state.alexaWebhookUrl && state.alexaAutoTrigger) {
+                    alexaBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-400/40';
+                    alexaBadge.textContent = '🔊 Alexa Ready';
+                } else {
+                    alexaBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700';
+                    alexaBadge.textContent = '🔇 Alexa Off';
+                }
             } else {
                 card.className = 'rounded-2xl bg-slate-900/90 border border-slate-800 p-5 transition-all duration-300';
                 badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
-                badge.textContent = 'No Alarm Set';
+                badge.textContent = 'Disarmed';
                 inactiveView.classList.remove('hidden');
                 activeView.classList.add('hidden');
+                formCancelBtn.classList.add('hidden');
+            }
+        }
+
+        async function triggerAlarm() {
+            state.alarmRinging = true;
+            state.alarmActive = false;
+            saveSettings();
+            updateStatusUI();
+
+            // 1. Start loud Web Audio API ringtone
+            startRingtone(false);
+
+            // 2. Build email subject, body, and mailto URL
+            const emailPayload = buildParentAlertEmail();
+
+            // 3. Populate Ringing Modal
+            document.getElementById('modalAlarmTime').textContent = state.alarmTimeStr;
+            document.getElementById('modalAlarmLabel').textContent = state.alarmLabel;
+            document.getElementById('modalParentEmail').textContent = state.parentEmail;
+            document.getElementById('modalMailtoLink').href = emailPayload.mailtoUrl;
+            document.getElementById('copyBtnText').textContent = 'Copy Alert Message';
+
+            const deliveryBadge = document.getElementById('modalEmailDeliveryBadge');
+            const webhookStatusText = document.getElementById('modalWebhookStatusText');
+
+            deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            deliveryBadge.textContent = 'Mailto Triggered';
+            webhookStatusText.textContent = 'We attempted to open your email client automatically. If your browser blocked the popup, click "Send Email to Parent Now" below:';
+
+            document.getElementById('ringingModal').classList.remove('hidden');
+
+            addLogEntry('TRIGGERED', `Alarm rang at ${state.alarmTimeStr} ("${state.alarmLabel}")!`);
+
+            // 4. Execute Alexa / Voice Monkey Webhook if configured & auto-trigger enabled
+            executeAlexaAlertOnRing();
+
+            // 5. Automatically trigger Background Parent Webhook/EmailJS if configured
+            triggerBackgroundAutoSend(emailPayload);
+
+            // 6. Automatically attempt mailto: redirect
+            try {
+                const mailLink = document.createElement('a');
+                mailLink.href = emailPayload.mailtoUrl;
+                mailLink.style.display = 'none';
+                document.body.appendChild(mailLink);
+                mailLink.click();
+                document.body.removeChild(mailLink);
+                addLogEntry('EMAIL', `Initiated automatic mailto alert to ${state.parentEmail}`);
+            } catch (err) {
+                console.warn('Automatic mailto redirect prevented by browser:', err);
+            }
+        }
+
+        async function executeAlexaAlertOnRing() {
+            const alexaBadge = document.getElementById('modalAlexaDeliveryBadge');
+            const alexaText = document.getElementById('modalAlexaStatusText');
+            const retriggerBtn = document.getElementById('modalTriggerAlexaAgainBtn');
+            const url = state.alexaWebhookUrl || document.getElementById('alexaWebhookInput').value.trim();
+
+            if (!url || !isValidHttpUrl(url)) {
+                alexaBadge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+                alexaBadge.textContent = 'No Alexa URL set';
+                alexaText.textContent = 'No Alexa / Voice Monkey webhook URL was configured for this alarm.';
+                retriggerBtn.classList.add('hidden');
+                return;
+            }
+
+            retriggerBtn.classList.remove('hidden');
+
+            if (!state.alexaAutoTrigger) {
+                alexaBadge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                alexaBadge.textContent = 'Auto-Trigger Off';
+                alexaText.textContent = 'Auto-trigger was unchecked. Click "Trigger Alexa Again" to fire your Echo routine now.';
+                return;
+            }
+
+            alexaBadge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            alexaBadge.textContent = 'Triggering Alexa...';
+            alexaText.textContent = 'Sending wake-up trigger to your Alexa / Voice Monkey routine...';
+
+            try {
+                await dispatchAlexaWebhook(url);
+                alexaBadge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40';
+                alexaBadge.textContent = 'Alexa Triggered ✓';
+                alexaText.textContent = 'Voice Monkey routine webhook fired! Your Echo device should now run its alarm routine.';
+                addLogEntry('ALEXA', `Automatically triggered Alexa routine for "${state.alarmLabel}".`);
+            } catch (err) {
+                alexaBadge.className = 'shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                alexaBadge.textContent = 'Alexa Error';
+                alexaText.textContent = `Alexa webhook failed (${err.message}). Click "Trigger Alexa Again" to retry.`;
+                addLogEntry('ERROR', `Alexa auto-trigger failed: ${err.message}`);
             }
         }
 
@@ -1093,6 +1510,7 @@ Sent via GuardianWake Parent-Alert Alarm.`;
             state.targetTimestamp = snoozeTarget.getTime();
             state.alarmTimeStr = formatDisplay12Hour(snoozeTarget);
 
+            saveSettings();
             updateStatusUI();
             addLogEntry('SNOOZED', `Alarm snoozed for 5 minutes — will ring again at ${state.alarmTimeStr}`);
             showToast(`Snoozed for 5 minutes (${state.alarmTimeStr})`, 'info');
@@ -1104,6 +1522,7 @@ Sent via GuardianWake Parent-Alert Alarm.`;
             state.alarmActive = false;
             state.targetTimestamp = null;
 
+            saveSettings();
             document.getElementById('ringingModal').classList.add('hidden');
             updateStatusUI();
 
@@ -1202,6 +1621,7 @@ Have a great day!`;
             const badgeStyles = {
                 SET: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
                 TRIGGERED: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                ALEXA: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
                 EMAIL: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
                 WEBHOOK: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
                 SNOOZED: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
