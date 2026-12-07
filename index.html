@@ -3205,12 +3205,8 @@ Sent via GuardianWake Parent-Alert Alarm.`;
             if (wasOnTime) {
                 const todayKey = new Date().toISOString().slice(0, 10);
                 state.totalOnTimeWakeups += 1;
-                if (state.lastStreakDate !== todayKey) {
-                    state.streakCount += 1;
-                    state.lastStreakDate = todayKey;
-                } else if (state.streakCount === 0) {
-                    state.streakCount = 1;
-                }
+                state.streakCount += 1;
+                state.lastStreakDate = todayKey;
                 state.bestStreak = Math.max(state.bestStreak, state.streakCount);
                 renderStreakUI();
 
@@ -3219,6 +3215,7 @@ Sent via GuardianWake Parent-Alert Alarm.`;
                     awakePill.textContent = `🔥 On-Time Streak: ${state.streakCount} ${state.streakCount === 1 ? 'Morning' : 'Mornings'}!`;
                 }
                 addLogEntry('STREAK', `On-time wake-up without snoozing! Streak: ${state.streakCount} (Best: ${state.bestStreak})`);
+                showToast(`🔥 Streak increased to ${state.streakCount}!`, 'success');
             } else {
                 state.streakCount = 0;
                 renderStreakUI();
@@ -3280,33 +3277,6 @@ Have a great day!`;
                     badge.className = 'px-2.5 py-1 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-900/70 text-slate-500 transition';
                 }
             });
-        }
-
-        function dismissAlarm() {
-            stopRingtone();
-            state.alarmRinging = false;
-            state.activeRingingAlarmId = null;
-
-            saveSettings();
-            document.getElementById('ringingModal').classList.add('hidden');
-            renderSavedAlarms();
-            updateStatusUI();
-
-            addLogEntry('DISMISSED', `Alarm "${state.alarmLabel}" dismissed (I'm Awake).`);
-
-            // Prepare follow-up "I'm awake!" email link
-            const awakeTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const subject = `I'm Awake! (${state.alarmLabel})`;
-            const body =
-`Hi!
-
-Just letting you know I am awake and turned off my "${state.alarmLabel}" alarm at ${awakeTime}.
-
-Have a great day!`;
-
-            const awakeMailto = `mailto:${encodeURIComponent(state.parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-            document.getElementById('awakeMailtoLink').href = awakeMailto;
-            document.getElementById('awakeFollowUpModal').classList.remove('hidden');
         }
 
         function handleAwakeEmailSent() {
