@@ -209,8 +209,12 @@
             color: #ffffff !important;
         }
         [data-theme="light"] #ringingModal .bg-slate-900,
-        [data-theme="light"] #awakeFollowUpModal .bg-slate-900 {
+        [data-theme="light"] #awakeFollowUpModal .bg-slate-900,
+        [data-theme="light"] #accountModal .bg-slate-900 {
             background-color: #ffffff !important;
+        }
+        [data-theme="light"] #headerAccountBtn span.text-white {
+            color: #0f172a !important;
         }
 
         /* Cyberpunk glow accents */
@@ -257,6 +261,16 @@
 
             <!-- Theme Selector, Desktop Notifications & Audio Status -->
             <div class="flex flex-wrap items-center gap-2">
+                <!-- User Account Profile Pill -->
+                <button id="headerAccountBtn" onclick="openAccountModal()"
+                    class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-white border border-indigo-500/40 transition flex items-center gap-2 cursor-pointer shadow-sm"
+                    title="Manage your GuardianWake account, avatar, and league profile">
+                    <span id="headerAvatarEmoji" class="text-base leading-none">🦉</span>
+                    <span id="headerUsernameText" class="font-bold text-white max-w-[100px] truncate">Guest Sleeper</span>
+                    <span id="headerLeaguePill" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">🥉 Bronze</span>
+                    <span id="headerXpText" class="font-mono text-[11px] font-bold text-emerald-300">0 XP</span>
+                </button>
+
                 <!-- Custom Theme Switcher -->
                 <div class="relative flex items-center">
                     <label for="themeSelect" class="sr-only">Choose Theme</label>
@@ -409,6 +423,74 @@
                         👑 Morning Legend (14d)
                     </span>
                 </div>
+            </div>
+        </section>
+
+        <!-- 1.25 DUOLINGO-STYLE COMPETITIVE LEAGUE & LEADERBOARD -->
+        <section id="leaderboardSection" class="glass-card rounded-2xl p-6 space-y-5 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xl">🏆</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Wake-Up League Leaderboard</h2>
+                        <span id="leagueTierBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                            🥉 Bronze League
+                        </span>
+                        <span id="cloudSyncBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                            🌐 League Live
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        Earn <strong class="text-emerald-300">+50 XP</strong> per on-time wake-up, <strong class="text-amber-300">+10 XP × streak</strong> bonus, and <strong class="text-indigo-300">+20 XP</strong> for parent check-ins. Top 3 promote!
+                    </p>
+                </div>
+
+                <!-- League Reset Timer & Account CTA -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs flex items-center gap-1.5">
+                        <span class="text-slate-400">⏳ Ends in:</span>
+                        <span id="leagueResetCountdown" class="font-mono font-bold text-amber-300">4d 14h</span>
+                    </div>
+                    <button type="button" onclick="openAccountModal()"
+                        class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-md shadow-indigo-600/25 cursor-pointer">
+                        👤 My Account / Switch User
+                    </button>
+                </div>
+            </div>
+
+            <!-- League Tier Progression Bar & Filter Tabs -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- League Tiers Visual Strip -->
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                    <span id="tier-bronze" class="px-2.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/20 text-amber-200">🥉 Bronze (0+)</span>
+                    <span class="text-slate-600">→</span>
+                    <span id="tier-silver" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400">🥈 Silver (250+)</span>
+                    <span class="text-slate-600">→</span>
+                    <span id="tier-gold" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400">🥇 Gold (600+)</span>
+                    <span class="text-slate-600">→</span>
+                    <span id="tier-diamond" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400">💎 Diamond (1200+)</span>
+                </div>
+
+                <!-- Leaderboard Filter Tabs -->
+                <div class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
+                    <button type="button" id="tabXpBtn" onclick="setLeaderboardTab('xp')"
+                        class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition cursor-pointer">
+                        ⚡ Weekly XP
+                    </button>
+                    <button type="button" id="tabStreakBtn" onclick="setLeaderboardTab('streak')"
+                        class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                        🔥 Top Streaks
+                    </button>
+                    <button type="button" id="tabSquadBtn" onclick="setLeaderboardTab('squad')"
+                        class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                        👥 My Squad
+                    </button>
+                </div>
+            </div>
+
+            <!-- Leaderboard Standings List -->
+            <div id="leaderboardListContainer" class="space-y-2">
+                <!-- Leaderboard rows injected dynamically -->
             </div>
         </section>
 
@@ -1054,11 +1136,198 @@
     <!-- Hidden textarea for safe fallback clipboard copy -->
     <textarea id="hiddenClipboardArea" class="sr-only" aria-hidden="true"></textarea>
 
+    <!-- USER ACCOUNT & PROFILE MODAL (DUOLINGO-STYLE ACCOUNT & SQUAD SETUP) -->
+    <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-lg w-full rounded-3xl bg-slate-900 border border-indigo-500/40 shadow-2xl p-6 sm:p-7 space-y-5 relative">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span id="modalAccountAvatarPreview" class="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-2xl">🦉</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">GuardianWake Account</h3>
+                        <p class="text-xs text-slate-400">Customize your profile to compete on the Wake-Up Leaderboard</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAccountModal()"
+                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition cursor-pointer"
+                    aria-label="Close account modal">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Account Stats Summary Banner -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Total XP</div>
+                    <div id="accountModalXp" class="font-mono text-lg font-extrabold text-emerald-400">0 XP</div>
+                </div>
+                <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">League</div>
+                    <div id="accountModalLeague" class="text-sm font-extrabold text-amber-300 pt-0.5">🥉 Bronze</div>
+                </div>
+                <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Current Rank</div>
+                    <div id="accountModalRank" class="font-mono text-lg font-extrabold text-indigo-300">#1</div>
+                </div>
+            </div>
+
+            <!-- Profile Form Fields -->
+            <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="accountUsernameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                            Username / Handle <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="accountUsernameInput" maxlength="24" placeholder="e.g., EarlyBirdAlex"
+                            class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white text-sm px-3.5 py-2 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="accountSquadInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                            School / Squad Tag <span class="text-slate-500 font-normal">(Optional)</span>
+                        </label>
+                        <input type="text" id="accountSquadInput" maxlength="24" placeholder="e.g., Eastside High"
+                            class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white text-sm px-3.5 py-2 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="accountEmailInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                        Student / Account Email <span class="text-slate-500 font-normal">(Optional)</span>
+                    </label>
+                    <input type="email" id="accountEmailInput" placeholder="you@school.edu"
+                        class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white text-sm px-3.5 py-2 outline-none transition">
+                </div>
+
+                <!-- Avatar Picker -->
+                <div>
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Choose Mascot Avatar</span>
+                    <div id="avatarPickerGrid" class="grid grid-cols-6 gap-2">
+                        <!-- Avatar buttons injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Full Discoverable User ID -->
+                <div class="rounded-xl bg-slate-950/90 border border-slate-800 px-3.5 py-2 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-400 shrink-0">Account ID:</span>
+                    <span id="accountFullUserIdText" class="font-mono text-indigo-300 truncate select-all">user_local_default</span>
+                </div>
+            </div>
+
+            <!-- Saved Accounts Switcher (Multi-account support on same device) -->
+            <div id="savedAccountsSection" class="space-y-2 pt-1 border-t border-slate-800">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Switch Local Profile</span>
+                    <button type="button" onclick="createNewBlankProfile()"
+                        class="text-xs font-semibold text-indigo-300 hover:underline cursor-pointer">
+                        + Create Another Account
+                    </button>
+                </div>
+                <div id="savedAccountsList" class="flex flex-wrap gap-2">
+                    <!-- Profile chips injected dynamically -->
+                </div>
+            </div>
+
+            <!-- Save & Close Buttons -->
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" onclick="saveUserAccount()"
+                    class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+                    💾 Save Account &amp; Join Leaderboard
+                </button>
+                <button type="button" onclick="closeAccountModal()"
+                    class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition cursor-pointer">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optional Firebase Cloud Leaderboard & Account Sync Bridge -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        async function initCloudAccountAndLeaderboard() {
+            if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    const uid = user.uid;
+
+                    window.guardianCloud = {
+                        enabled: true,
+                        userId: uid,
+                        syncProfile: async (accountObj) => {
+                            if (!auth.currentUser) return;
+                            const publicRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', uid);
+                            const privateRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main');
+                            const payload = {
+                                userId: uid,
+                                username: accountObj.username,
+                                avatar: accountObj.avatar,
+                                squad: accountObj.squad || '',
+                                xp: Number(accountObj.xp) || 0,
+                                streak: Number(accountObj.streak) || 0,
+                                bestStreak: Number(accountObj.bestStreak) || 0,
+                                totalWakeups: Number(accountObj.totalWakeups) || 0,
+                                cheers: Number(accountObj.cheers) || 0,
+                                updatedAt: Date.now()
+                            };
+                            await setDoc(publicRef, payload, { merge: true });
+                            await setDoc(privateRef, { ...payload, email: accountObj.email || '' }, { merge: true });
+                        },
+                        cheerUser: async (targetUid, currentCheers) => {
+                            if (!auth.currentUser || !targetUid) return;
+                            const targetRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', targetUid);
+                            await setDoc(targetRef, { cheers: (Number(currentCheers) || 0) + 1 }, { merge: true });
+                        }
+                    };
+
+                    if (typeof window.onCloudReady === 'function') {
+                        window.onCloudReady(uid);
+                    }
+
+                    const leaderboardCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                    onSnapshot(
+                        leaderboardCol,
+                        (snapshot) => {
+                            const entries = [];
+                            snapshot.forEach((docSnap) => {
+                                entries.push({ id: docSnap.id, ...docSnap.data() });
+                            });
+                            if (typeof window.onCloudLeaderboardUpdate === 'function') {
+                                window.onCloudLeaderboardUpdate(entries);
+                            }
+                        },
+                        (err) => {
+                            console.warn('Cloud leaderboard listener warning:', err);
+                        }
+                    );
+                });
+            } catch (err) {
+                console.warn('Running in offline/local leaderboard mode:', err);
+            }
+        }
+
+        initCloudAccountAndLeaderboard();
+    </script>
+
     <script>
         /**
          * GuardianWake — Smart Parent-Alert Alarm Clock
          * Self-contained logic for real-time clock, countdown, Web Audio synthesizer,
-         * automatic mailto/webhook parent alerts, and persistent activity logging.
+         * automatic mailto/webhook parent alerts, Duolingo-style accounts, and leaderboard.
          */
 
         // ==========================================
@@ -1066,6 +1335,19 @@
         // ==========================================
         const state = {
             theme: 'indigo',
+            account: {
+                id: 'user_' + Math.random().toString(36).slice(2, 10),
+                username: 'EarlyBird_You',
+                email: '',
+                avatar: '🦉',
+                squad: 'Morning Squad',
+                xp: 120,
+                cheers: 2
+            },
+            savedAccounts: [],
+            cloudEntries: [],
+            rivalEntries: [],
+            leaderboardTab: 'xp', // 'xp' | 'streak' | 'squad'
             alarms: [], // Array of saved alarm objects { id, time24, label, daysOfWeek, soundType, customTtsText, ttsVoiceName, ttsPitch, ttsRate, sunriseFade, sunriseDuration, enabled, nextTimestamp }
             editingAlarmId: null,
             activeRingingAlarmId: null,
@@ -1802,6 +2084,7 @@
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
             loadSavedSettings();
+            initAccountAndLeaderboard();
             applyTheme(state.theme, false);
             updateNotificationStatusUI();
             populateTtsVoices();
@@ -1970,6 +2253,15 @@
                 if (typeof saved.totalOnTimeWakeups === 'number') {
                     state.totalOnTimeWakeups = saved.totalOnTimeWakeups;
                 }
+                if (saved.account && typeof saved.account === 'object') {
+                    state.account = { ...state.account, ...saved.account };
+                }
+                if (Array.isArray(saved.savedAccounts)) {
+                    state.savedAccounts = saved.savedAccounts;
+                }
+                if (Array.isArray(saved.rivalEntries) && saved.rivalEntries.length) {
+                    state.rivalEntries = saved.rivalEntries;
+                }
                 if (saved.soundType) {
                     const legacyMap = {
                         classic: 'classic-beep',
@@ -2069,6 +2361,9 @@
                     bestStreak: state.bestStreak,
                     lastStreakDate: state.lastStreakDate,
                     totalOnTimeWakeups: state.totalOnTimeWakeups,
+                    account: state.account,
+                    savedAccounts: state.savedAccounts,
+                    rivalEntries: state.rivalEntries,
                     soundType: document.getElementById('soundSelect').value,
                     volume: parseFloat(document.getElementById('volumeSlider').value),
                     alexaWebhookUrl: document.getElementById('alexaWebhookInput').value.trim(),
@@ -2660,11 +2955,14 @@
             renderSavedAlarms();
             updateStatusUI();
 
+            // Award +10 XP for arming an alarm
+            awardUserXp(10, `Armed alarm "${label}"`);
+
             const display12 = formatTime24To12(time24);
             const daysLabel = formatDaysSummary(daysOfWeek);
             const alexaNote = (alexaUrl && alexaAuto) ? ' + Alexa Armed' : '';
             addLogEntry('SET', `Saved & armed "${label}" at ${display12} (${daysLabel}) — Parent: ${state.parentEmail}${alexaNote}`);
-            showToast(`Alarm armed for ${display12} (${daysLabel})`, 'success');
+            showToast(`Alarm armed for ${display12} (+10 XP)`, 'success');
         }
 
         function cancelAlarm() {
@@ -2922,6 +3220,9 @@
                 renderStreakUI();
             }
 
+            // Deduct -25 XP on Tattle-Tale Escalation
+            awardUserXp(-25, 'Tattle-Tale Escalation penalty');
+
             // Boost volume immediately to 100% and cancel gentle fade-in
             stopSunriseFade();
             state.volume = 1.0;
@@ -3148,12 +3449,12 @@ Sent via GuardianWake Parent-Alert Alarm.`;
 
             state.snoozeCount += 1;
             state.currentAlarmSnoozed = true;
-
-            // Snoozing breaks the on-time no-snooze streak
+            // Snoozing breaks the on-time no-snooze streak & costs -15 XP
             if (state.streakCount > 0) {
                 state.streakCount = 0;
                 renderStreakUI();
             }
+            awardUserXp(-15, 'Snoozed alarm penalty');
 
             // If user just used their final allowed snooze, trigger Tattle-Tale Escalation right away
             if (state.snoozeCount >= state.maxSnoozes) {
@@ -3215,10 +3516,13 @@ Sent via GuardianWake Parent-Alert Alarm.`;
                     awakePill.textContent = `🔥 On-Time Streak: ${state.streakCount} ${state.streakCount === 1 ? 'Morning' : 'Mornings'}!`;
                 }
                 addLogEntry('STREAK', `On-time wake-up without snoozing! Streak: ${state.streakCount} (Best: ${state.bestStreak})`);
-                showToast(`🔥 Streak increased to ${state.streakCount}!`, 'success');
+                const earnedXp = 50 + (state.streakCount * 10);
+                awardUserXp(earnedXp, `On-time wake-up (${state.streakCount}-day streak bonus!)`);
+                showToast(`🔥 Streak: ${state.streakCount}! Earned +${earnedXp} XP!`, 'success');
             } else {
                 state.streakCount = 0;
                 renderStreakUI();
+                syncCurrentAccountStats();
                 if (awakePill) {
                     awakePill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35';
                     awakePill.textContent = '⚠️ Streak Reset (Snoozed or Escalated)';
@@ -3281,11 +3585,473 @@ Have a great day!`;
 
         function handleAwakeEmailSent() {
             addLogEntry('EMAIL', `Sent follow-up "I'm Awake!" confirmation email to ${state.parentEmail}`);
+            awardUserXp(20, 'Sent "I\'m Awake!" parent check-in');
             closeAwakeModal();
         }
 
         function closeAwakeModal() {
             document.getElementById('awakeFollowUpModal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 6.5 USER ACCOUNT & DUOLINGO-STYLE LEADERBOARD
+        // ==========================================
+        const AVATAR_OPTIONS = ['🦉', '🦁', '🚀', '⚡', '🦊', '🐼', '🤖', '🔥', '🦄', '🐯', '🐸', '👑'];
+
+        const DEFAULT_RIVALS = [
+            { id: 'rival_maya', username: 'MayaSunrise', avatar: '🦊', squad: 'Morning Squad', xp: 640, streak: 9, bestStreak: 12, totalWakeups: 14, cheers: 7, isBot: true },
+            { id: 'rival_liam', username: 'LiamNoSnooze', avatar: '🦁', squad: 'Eastside High', xp: 410, streak: 6, bestStreak: 8, totalWakeups: 10, cheers: 5, isBot: true },
+            { id: 'rival_chloe', username: 'Chloe6AM', avatar: '🚀', squad: 'Morning Squad', xp: 295, streak: 4, bestStreak: 5, totalWakeups: 7, cheers: 4, isBot: true },
+            { id: 'rival_noah', username: 'NoahTurbo', avatar: '⚡', squad: 'Varsity Track', xp: 185, streak: 3, bestStreak: 4, totalWakeups: 5, cheers: 3, isBot: true },
+            { id: 'rival_sofia', username: 'SofiaSpark', avatar: '🦄', squad: 'Eastside High', xp: 95, streak: 2, bestStreak: 3, totalWakeups: 3, cheers: 2, isBot: true },
+            { id: 'rival_ethan', username: 'SleepyEthan', avatar: '🐼', squad: 'Night Owls', xp: 40, streak: 0, bestStreak: 2, totalWakeups: 1, cheers: 1, isBot: true }
+        ];
+
+        function initAccountAndLeaderboard() {
+            if (!state.rivalEntries || !state.rivalEntries.length) {
+                state.rivalEntries = JSON.parse(JSON.stringify(DEFAULT_RIVALS));
+            }
+            if (!state.savedAccounts.some(acc => acc.id === state.account.id)) {
+                state.savedAccounts.push({
+                    ...state.account,
+                    streakCount: state.streakCount,
+                    bestStreak: state.bestStreak,
+                    totalOnTimeWakeups: state.totalOnTimeWakeups
+                });
+            }
+            renderAvatarPickerGrid();
+            updateAccountHeaderUI();
+            renderLeaderboard();
+            updateLeagueResetCountdown();
+            setInterval(updateLeagueResetCountdown, 60000);
+        }
+
+        window.onCloudReady = function(uid) {
+            state.account.id = uid;
+            const badge = document.getElementById('cloudSyncBadge');
+            if (badge) {
+                badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+                badge.textContent = '☁️ Cloud Live';
+            }
+            syncCurrentAccountStats();
+            updateAccountHeaderUI();
+            renderLeaderboard();
+        };
+
+        window.onCloudLeaderboardUpdate = function(entries) {
+            state.cloudEntries = Array.isArray(entries) ? entries : [];
+            renderLeaderboard();
+        };
+
+        function getLeagueInfo(xp) {
+            const val = Number(xp) || 0;
+            if (val >= 1200) return { key: 'diamond', label: '💎 Diamond League', short: '💎 Diamond' };
+            if (val >= 600) return { key: 'gold', label: '🥇 Gold League', short: '🥇 Gold' };
+            if (val >= 250) return { key: 'silver', label: '🥈 Silver League', short: '🥈 Silver' };
+            return { key: 'bronze', label: '🥉 Bronze League', short: '🥉 Bronze' };
+        }
+
+        function syncCurrentAccountStats() {
+            const idx = state.savedAccounts.findIndex(a => a.id === state.account.id);
+            const snapshot = {
+                ...state.account,
+                streakCount: state.streakCount,
+                bestStreak: state.bestStreak,
+                totalOnTimeWakeups: state.totalOnTimeWakeups
+            };
+            if (idx !== -1) {
+                state.savedAccounts[idx] = snapshot;
+            } else {
+                state.savedAccounts.push(snapshot);
+            }
+            saveSettings();
+
+            if (window.guardianCloud && window.guardianCloud.enabled) {
+                window.guardianCloud.syncProfile({
+                    ...state.account,
+                    streak: state.streakCount,
+                    bestStreak: state.bestStreak,
+                    totalWakeups: state.totalOnTimeWakeups
+                }).catch(() => {});
+            }
+        }
+
+        function awardUserXp(delta, reason) {
+            const prevLeague = getLeagueInfo(state.account.xp).key;
+            state.account.xp = Math.max(0, (Number(state.account.xp) || 0) + delta);
+            const newLeague = getLeagueInfo(state.account.xp);
+
+            syncCurrentAccountStats();
+            updateAccountHeaderUI();
+            renderLeaderboard();
+
+            if (delta > 0) {
+                addLogEntry('XP', `+${delta} XP earned (${reason}) — Total: ${state.account.xp} XP`);
+                if (newLeague.key !== prevLeague) {
+                    showToast(`🎉 Promoted to ${newLeague.label}!`, 'success');
+                }
+            } else if (delta < 0) {
+                addLogEntry('XP', `${delta} XP (${reason}) — Total: ${state.account.xp} XP`);
+            }
+        }
+
+        function updateAccountHeaderUI() {
+            const league = getLeagueInfo(state.account.xp);
+            const avatarEl = document.getElementById('headerAvatarEmoji');
+            const nameEl = document.getElementById('headerUsernameText');
+            const leagueEl = document.getElementById('headerLeaguePill');
+            const xpEl = document.getElementById('headerXpText');
+            const sectionBadge = document.getElementById('leagueTierBadge');
+
+            if (avatarEl) avatarEl.textContent = state.account.avatar || '🦉';
+            if (nameEl) nameEl.textContent = state.account.username || 'EarlyBird_You';
+            if (leagueEl) leagueEl.textContent = league.short;
+            if (xpEl) xpEl.textContent = `${state.account.xp} XP`;
+            if (sectionBadge) sectionBadge.textContent = league.label;
+
+            // Highlight active league tier pill
+            ['bronze', 'silver', 'gold', 'diamond'].forEach(tier => {
+                const el = document.getElementById(`tier-${tier}`);
+                if (!el) return;
+                if (tier === league.key) {
+                    el.className = 'px-2.5 py-1 rounded-lg border border-amber-400/60 bg-amber-500/25 text-amber-200 shadow-sm';
+                } else {
+                    el.className = 'px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400';
+                }
+            });
+        }
+
+        function getCombinedLeaderboardEntries() {
+            const map = new Map();
+
+            // 1. Add built-in league rivals
+            state.rivalEntries.forEach(r => {
+                map.set(r.id, { ...r, isSelf: false });
+            });
+
+            // 2. Add any live cloud players
+            state.cloudEntries.forEach(c => {
+                const uid = c.userId || c.id;
+                map.set(uid, {
+                    id: uid,
+                    username: c.username || 'GuardianUser',
+                    avatar: c.avatar || '🦉',
+                    squad: c.squad || '',
+                    xp: Number(c.xp) || 0,
+                    streak: Number(c.streak) || 0,
+                    bestStreak: Number(c.bestStreak) || 0,
+                    totalWakeups: Number(c.totalWakeups) || 0,
+                    cheers: Number(c.cheers) || 0,
+                    isSelf: uid === state.account.id,
+                    isCloud: true
+                });
+            });
+
+            // 3. Always ensure current user's latest live stats are represented
+            map.set(state.account.id, {
+                id: state.account.id,
+                username: state.account.username || 'EarlyBird_You',
+                avatar: state.account.avatar || '🦉',
+                squad: state.account.squad || '',
+                xp: Number(state.account.xp) || 0,
+                streak: Number(state.streakCount) || 0,
+                bestStreak: Number(state.bestStreak) || 0,
+                totalWakeups: Number(state.totalOnTimeWakeups) || 0,
+                cheers: Number(state.account.cheers) || 0,
+                isSelf: true
+            });
+
+            let list = Array.from(map.values());
+
+            if (state.leaderboardTab === 'squad') {
+                const mySquad = (state.account.squad || '').trim().toLowerCase();
+                if (mySquad) {
+                    list = list.filter(item => (item.squad || '').trim().toLowerCase() === mySquad || item.isSelf);
+                }
+            }
+
+            if (state.leaderboardTab === 'streak') {
+                list.sort((a, b) => (b.streak - a.streak) || (b.xp - a.xp));
+            } else {
+                list.sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak));
+            }
+
+            return list;
+        }
+
+        function setLeaderboardTab(tab) {
+            state.leaderboardTab = tab;
+            const tabs = {
+                xp: document.getElementById('tabXpBtn'),
+                streak: document.getElementById('tabStreakBtn'),
+                squad: document.getElementById('tabSquadBtn')
+            };
+            Object.entries(tabs).forEach(([key, btn]) => {
+                if (!btn) return;
+                if (key === tab) {
+                    btn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+                }
+            });
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboardListContainer');
+            if (!container) return;
+
+            const entries = getCombinedLeaderboardEntries();
+            if (!entries.length) {
+                container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">No competitors in this view yet.</div>`;
+                return;
+            }
+
+            const htmlRows = [];
+            entries.forEach((player, idx) => {
+                const rank = idx + 1;
+                const rankMedal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+                const league = getLeagueInfo(player.xp);
+
+                // Promotion zone divider after rank 3
+                if (rank === 4 && entries.length > 4) {
+                    htmlRows.push(`
+                        <div class="flex items-center gap-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                            <div class="flex-1 h-px bg-emerald-500/30"></div>
+                            <span>▲ Promotion Zone (Top 3)</span>
+                            <div class="flex-1 h-px bg-emerald-500/30"></div>
+                        </div>
+                    `);
+                }
+
+                // Demotion zone divider before bottom 2 when at least 6 players
+                if (entries.length >= 6 && rank === entries.length - 1) {
+                    htmlRows.push(`
+                        <div class="flex items-center gap-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-rose-400">
+                            <div class="flex-1 h-px bg-rose-500/30"></div>
+                            <span>▼ Demotion Zone</span>
+                            <div class="flex-1 h-px bg-rose-500/30"></div>
+                        </div>
+                    `);
+                }
+
+                const rowClasses = player.isSelf
+                    ? 'rounded-2xl bg-indigo-600/20 border-2 border-indigo-400/70 p-3.5 flex items-center justify-between gap-3 shadow-md shadow-indigo-500/15'
+                    : 'rounded-2xl bg-slate-900/80 border border-slate-800/90 hover:border-slate-700 p-3.5 flex items-center justify-between gap-3 transition';
+
+                htmlRows.push(`
+                    <div class="${rowClasses}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-8 text-center font-mono text-sm font-extrabold ${rank <= 3 ? 'text-amber-300 text-base' : 'text-slate-400'} shrink-0">
+                                ${rankMedal}
+                            </div>
+                            <div class="w-10 h-10 rounded-2xl bg-slate-950 border border-slate-700 flex items-center justify-center text-xl shrink-0">
+                                ${escapeHtml(player.avatar || '🦉')}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-sm font-bold text-white truncate">${escapeHtml(player.username)}</span>
+                                    ${player.isSelf ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-indigo-500 text-white">YOU</span>' : ''}
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">${league.short}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                                    ${player.squad ? `<span class="text-indigo-300 font-medium">🏫 ${escapeHtml(player.squad)}</span>` : ''}
+                                    <span class="font-mono text-[10px] text-slate-500 truncate max-w-[140px]" title="User ID: ${escapeHtml(player.id)}">ID: ${escapeHtml(player.id)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                            <div class="text-right">
+                                <div class="font-mono text-xs sm:text-sm font-extrabold text-emerald-400">⚡ ${player.xp} XP</div>
+                                <div class="text-[11px] font-semibold text-amber-300">🔥 ${player.streak}d streak</div>
+                            </div>
+
+                            ${!player.isSelf ? `
+                                <button type="button" onclick="cheerCompetitor('${escapeHtml(player.id)}')"
+                                    class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 text-slate-200 hover:text-indigo-200 border border-slate-700 hover:border-indigo-500/40 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                                    title="Send wake-up high-five to ${escapeHtml(player.username)}">
+                                    <span>👋</span>
+                                    <span class="font-mono text-[11px]">${player.cheers || 0}</span>
+                                </button>
+                            ` : `
+                                <div class="px-2.5 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-200 text-xs font-bold flex items-center gap-1" title="Cheers received">
+                                    <span>👏</span>
+                                    <span class="font-mono text-[11px]">${player.cheers || 0}</span>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `);
+            });
+
+            container.innerHTML = htmlRows.join('');
+        }
+
+        function cheerCompetitor(targetId) {
+            const rival = state.rivalEntries.find(r => r.id === targetId);
+            if (rival) {
+                rival.cheers = (rival.cheers || 0) + 1;
+                saveSettings();
+                renderLeaderboard();
+                showToast(`👋 Sent a wake-up cheer to ${rival.username}!`, 'success');
+                return;
+            }
+
+            const cloudTarget = state.cloudEntries.find(c => (c.userId || c.id) === targetId);
+            if (cloudTarget && window.guardianCloud && window.guardianCloud.enabled) {
+                window.guardianCloud.cheerUser(targetId, cloudTarget.cheers || 0);
+                showToast(`👋 Sent a wake-up cheer to ${cloudTarget.username}!`, 'success');
+            }
+        }
+
+        function updateLeagueResetCountdown() {
+            const el = document.getElementById('leagueResetCountdown');
+            if (!el) return;
+            const now = new Date();
+            const day = now.getDay(); // 0 = Sun
+            const daysUntilSun = (7 - day) % 7;
+            const nextSunday = new Date(now);
+            nextSunday.setDate(now.getDate() + (daysUntilSun === 0 ? 7 : daysUntilSun));
+            nextSunday.setHours(23, 59, 59, 0);
+
+            const diffMs = Math.max(0, nextSunday.getTime() - now.getTime());
+            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+            el.textContent = `${days}d ${hours}h`;
+        }
+
+        function renderAvatarPickerGrid() {
+            const grid = document.getElementById('avatarPickerGrid');
+            if (!grid) return;
+            grid.innerHTML = AVATAR_OPTIONS.map(emoji => {
+                const selected = emoji === state.account.avatar;
+                return `
+                    <button type="button" onclick="selectAvatarEmoji('${emoji}')"
+                        class="py-2 rounded-xl text-xl border transition cursor-pointer ${selected ? 'bg-indigo-600/30 border-indigo-400 scale-105' : 'bg-slate-950 border-slate-800 hover:border-slate-600'}">
+                        ${emoji}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectAvatarEmoji(emoji) {
+            state.account.avatar = emoji;
+            const preview = document.getElementById('modalAccountAvatarPreview');
+            if (preview) preview.textContent = emoji;
+            renderAvatarPickerGrid();
+        }
+
+        function openAccountModal() {
+            const entries = getCombinedLeaderboardEntries();
+            const myRankIdx = entries.findIndex(e => e.isSelf);
+            const myRank = myRankIdx !== -1 ? `#${myRankIdx + 1}` : '#1';
+            const league = getLeagueInfo(state.account.xp);
+
+            document.getElementById('modalAccountAvatarPreview').textContent = state.account.avatar || '🦉';
+            document.getElementById('accountUsernameInput').value = state.account.username || '';
+            document.getElementById('accountSquadInput').value = state.account.squad || '';
+            document.getElementById('accountEmailInput').value = state.account.email || '';
+            document.getElementById('accountFullUserIdText').textContent = state.account.id;
+            document.getElementById('accountModalXp').textContent = `${state.account.xp} XP`;
+            document.getElementById('accountModalLeague').textContent = league.short;
+            document.getElementById('accountModalRank').textContent = myRank;
+
+            renderAvatarPickerGrid();
+            renderSavedAccountsSwitcher();
+            document.getElementById('accountModal').classList.remove('hidden');
+        }
+
+        function closeAccountModal() {
+            document.getElementById('accountModal').classList.add('hidden');
+        }
+
+        function renderSavedAccountsSwitcher() {
+            const listEl = document.getElementById('savedAccountsList');
+            if (!listEl) return;
+
+            listEl.innerHTML = state.savedAccounts.map(acc => {
+                const active = acc.id === state.account.id;
+                return `
+                    <button type="button" onclick="switchSavedAccount('${escapeHtml(acc.id)}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${active ? 'bg-indigo-600/25 border-indigo-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                        <span>${escapeHtml(acc.avatar || '🦉')}</span>
+                        <span>${escapeHtml(acc.username)}</span>
+                        <span class="font-mono text-[10px] text-emerald-300">${acc.xp || 0} XP</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchSavedAccount(accountId) {
+            syncCurrentAccountStats();
+            const found = state.savedAccounts.find(a => a.id === accountId);
+            if (!found) return;
+
+            state.account = {
+                id: found.id,
+                username: found.username,
+                email: found.email || '',
+                avatar: found.avatar || '🦉',
+                squad: found.squad || '',
+                xp: Number(found.xp) || 0,
+                cheers: Number(found.cheers) || 0
+            };
+            state.streakCount = Number(found.streakCount) || 0;
+            state.bestStreak = Number(found.bestStreak) || 0;
+            state.totalOnTimeWakeups = Number(found.totalOnTimeWakeups) || 0;
+
+            saveSettings();
+            renderStreakUI();
+            updateAccountHeaderUI();
+            renderLeaderboard();
+            openAccountModal();
+            showToast(`Switched account to ${state.account.username}`, 'success');
+        }
+
+        function createNewBlankProfile() {
+            syncCurrentAccountStats();
+            const newId = 'user_' + Math.random().toString(36).slice(2, 10);
+            const randomAvatar = AVATAR_OPTIONS[Math.floor(Math.random() * AVATAR_OPTIONS.length)];
+            state.account = {
+                id: newId,
+                username: `Sleeper_${Math.floor(100 + Math.random() * 900)}`,
+                email: '',
+                avatar: randomAvatar,
+                squad: 'Morning Squad',
+                xp: 0,
+                cheers: 0
+            };
+            state.streakCount = 0;
+            state.bestStreak = 0;
+            state.totalOnTimeWakeups = 0;
+
+            syncCurrentAccountStats();
+            renderStreakUI();
+            updateAccountHeaderUI();
+            renderLeaderboard();
+            openAccountModal();
+            showToast('New profile created! Customize your handle and save.', 'info');
+        }
+
+        function saveUserAccount() {
+            const rawUsername = document.getElementById('accountUsernameInput').value.trim();
+            if (!rawUsername) {
+                showToast('Please enter a username for your account.', 'error');
+                document.getElementById('accountUsernameInput').focus();
+                return;
+            }
+
+            state.account.username = rawUsername;
+            state.account.squad = document.getElementById('accountSquadInput').value.trim();
+            state.account.email = document.getElementById('accountEmailInput').value.trim();
+
+            syncCurrentAccountStats();
+            updateAccountHeaderUI();
+            renderLeaderboard();
+            closeAccountModal();
+            addLogEntry('ACCOUNT', `Updated profile "${state.account.username}" (${getLeagueInfo(state.account.xp).short} — ${state.account.xp} XP)`);
+            showToast(`Saved profile for ${state.account.username}!`, 'success');
         }
 
         // ==========================================
@@ -3359,6 +4125,8 @@ Have a great day!`;
                 TRIGGERED: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
                 ESCALATED: 'bg-rose-600/30 text-rose-200 border-rose-400/50',
                 STREAK: 'bg-amber-500/25 text-amber-200 border-amber-400/40',
+                XP: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40',
+                ACCOUNT: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/40',
                 PUSH: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
                 ALEXA: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
                 EMAIL: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
