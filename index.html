@@ -43,16 +43,92 @@
         }
     </script>
     <style>
+        /* Theme CSS Custom Properties */
+        :root,
+        [data-theme="indigo"] {
+            --bg-page: #080c17;
+            --bg-header: rgba(15, 23, 42, 0.72);
+            --bg-card: rgba(15, 23, 42, 0.78);
+            --border-card: rgba(99, 102, 241, 0.25);
+            --bg-subcard: rgba(15, 23, 42, 0.92);
+            --border-subcard: #1e293b;
+            --bg-input: #0f172a;
+            --border-input: #334155;
+            --text-main: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-glow-1: rgba(79, 70, 229, 0.16);
+            --accent-glow-2: rgba(124, 58, 237, 0.12);
+        }
+
+        [data-theme="cyberpunk"] {
+            --bg-page: #070312;
+            --bg-header: rgba(18, 7, 38, 0.84);
+            --bg-card: rgba(20, 9, 42, 0.82);
+            --border-card: rgba(236, 72, 153, 0.42);
+            --bg-subcard: rgba(13, 5, 29, 0.94);
+            --border-subcard: rgba(6, 182, 212, 0.35);
+            --bg-input: #0d051d;
+            --border-input: rgba(236, 72, 153, 0.45);
+            --text-main: #fdf4ff;
+            --text-secondary: #e9d5ff;
+            --text-muted: #a5b4fc;
+            --accent-glow-1: rgba(236, 72, 153, 0.22);
+            --accent-glow-2: rgba(6, 182, 212, 0.18);
+        }
+
+        [data-theme="sunrise"] {
+            --bg-page: #140907;
+            --bg-header: rgba(34, 15, 11, 0.82);
+            --bg-card: rgba(36, 16, 12, 0.80);
+            --border-card: rgba(245, 158, 11, 0.32);
+            --bg-subcard: rgba(26, 11, 8, 0.92);
+            --border-subcard: rgba(217, 119, 6, 0.30);
+            --bg-input: #1c0c09;
+            --border-input: rgba(245, 158, 11, 0.38);
+            --text-main: #fffbeb;
+            --text-secondary: #fde68a;
+            --text-muted: #fdba74;
+            --accent-glow-1: rgba(245, 158, 11, 0.20);
+            --accent-glow-2: rgba(239, 68, 68, 0.15);
+        }
+
+        [data-theme="light"] {
+            --bg-page: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.88);
+            --bg-card: rgba(255, 255, 255, 0.94);
+            --border-card: rgba(99, 102, 241, 0.22);
+            --bg-subcard: #f8fafc;
+            --border-subcard: #cbd5e1;
+            --bg-input: #ffffff;
+            --border-input: #cbd5e1;
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --accent-glow-1: rgba(99, 102, 241, 0.10);
+            --accent-glow-2: rgba(14, 165, 233, 0.10);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        header {
+            background-color: var(--bg-header) !important;
+        }
+
         /* Custom subtle scrollbars and range slider styling */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #0f172a;
+            background: var(--bg-page);
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: #475569;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
@@ -62,19 +138,107 @@
             filter: invert(1);
             cursor: pointer;
         }
+        [data-theme="light"] input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(0);
+        }
+
         .glass-card {
-            background: rgba(15, 23, 42, 0.75);
+            background: var(--bg-card);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(99, 102, 241, 0.2);
+            border: 1px solid var(--border-card);
+            transition: background 0.35s ease, border-color 0.35s ease;
+        }
+
+        /* Light theme surface & contrast overrides */
+        [data-theme="light"] .text-white {
+            color: #0f172a !important;
+        }
+        [data-theme="light"] .text-slate-100,
+        [data-theme="light"] .text-slate-200 {
+            color: #1e293b !important;
+        }
+        [data-theme="light"] .text-slate-300 {
+            color: #334155 !important;
+        }
+        [data-theme="light"] .text-slate-400,
+        [data-theme="light"] .text-slate-500 {
+            color: #64748b !important;
+        }
+        [data-theme="light"] .text-indigo-300,
+        [data-theme="light"] .text-indigo-400 {
+            color: #4338ca !important;
+        }
+        [data-theme="light"] .text-cyan-200,
+        [data-theme="light"] .text-cyan-300 {
+            color: #0e7490 !important;
+        }
+        [data-theme="light"] .text-emerald-300,
+        [data-theme="light"] .text-emerald-400 {
+            color: #047857 !important;
+        }
+        [data-theme="light"] .bg-slate-900,
+        [data-theme="light"] .bg-slate-900\/90,
+        [data-theme="light"] .bg-slate-900\/85,
+        [data-theme="light"] .bg-slate-900\/80,
+        [data-theme="light"] .bg-slate-900\/70,
+        [data-theme="light"] .bg-slate-900\/60,
+        [data-theme="light"] .bg-slate-950,
+        [data-theme="light"] .bg-slate-950\/90,
+        [data-theme="light"] .bg-slate-950\/70 {
+            background-color: #f8fafc !important;
+        }
+        [data-theme="light"] .bg-slate-800 {
+            background-color: #e2e8f0 !important;
+        }
+        [data-theme="light"] .hover\:bg-slate-700:hover {
+            background-color: #cbd5e1 !important;
+        }
+        [data-theme="light"] .border-slate-800,
+        [data-theme="light"] .border-slate-800\/80,
+        [data-theme="light"] .border-slate-700 {
+            border-color: #cbd5e1 !important;
+        }
+        [data-theme="light"] .bg-indigo-950\/50 {
+            background-color: #eef2ff !important;
+        }
+        [data-theme="light"] #setAlarmBtn span,
+        [data-theme="light"] #modalMailtoLink span,
+        [data-theme="light"] #awakeMailtoLink span,
+        [data-theme="light"] header .bg-gradient-to-br svg {
+            color: #ffffff !important;
+        }
+        [data-theme="light"] #ringingModal .bg-slate-900,
+        [data-theme="light"] #awakeFollowUpModal .bg-slate-900 {
+            background-color: #ffffff !important;
+        }
+
+        /* Cyberpunk glow accents */
+        [data-theme="cyberpunk"] .glass-card {
+            box-shadow: 0 10px 35px -10px rgba(236, 72, 153, 0.18);
+        }
+
+        /* Warm Sunrise accents */
+        [data-theme="sunrise"] .glass-card {
+            box-shadow: 0 10px 35px -10px rgba(245, 158, 11, 0.16);
+        }
+
+        /* Screen Sunrise Full-Viewport Glow Layer */
+        #sunriseGlowOverlay {
+            background: radial-gradient(circle at 50% 85%,
+                rgba(254, 240, 138, 0.95) 0%,
+                rgba(251, 146, 60, 0.85) 35%,
+                rgba(244, 63, 94, 0.55) 70%,
+                rgba(15, 23, 42, 0.92) 100%);
+            transition: opacity 0.6s linear;
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white flex flex-col">
+<body class="min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white flex flex-col">
 
     <!-- Top Navigation / Header -->
     <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
                     <!-- Bell Icon SVG -->
@@ -87,13 +251,35 @@
                         GuardianWake
                         <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Parent + Alexa</span>
                     </h1>
-                    <p class="text-xs text-slate-400 hidden sm:block">Smart web alarm with parent email &amp; Alexa routine notifications</p>
+                    <p class="text-xs text-slate-400 hidden sm:block">Multi-alarm schedule with parent email, Alexa routines &amp; sunrise fade-in</p>
                 </div>
             </div>
 
-            <!-- Audio Permission / Status Badge -->
-            <div class="flex items-center gap-2">
-                <button id="unlockAudioBtn" onclick="unlockAudioContext()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5" title="Click to ensure browser audio is unlocked">
+            <!-- Theme Selector, Desktop Notifications & Audio Status -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Custom Theme Switcher -->
+                <div class="relative flex items-center">
+                    <label for="themeSelect" class="sr-only">Choose Theme</label>
+                    <select id="themeSelect" onchange="applyTheme(this.value)"
+                        class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 outline-none cursor-pointer transition"
+                        title="Switch visual theme">
+                        <option value="indigo">🌌 Midnight Indigo</option>
+                        <option value="cyberpunk">⚡ Neon Cyberpunk</option>
+                        <option value="sunrise">🌅 Warm Sunrise</option>
+                        <option value="light">☀️ Clean Light Mode</option>
+                    </select>
+                </div>
+
+                <!-- Desktop Push Notification Button -->
+                <button id="notifPermissionBtn" onclick="requestDesktopNotificationPermission()"
+                    class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+                    title="Enable desktop browser pop-up notifications when alarms ring">
+                    <span id="notifStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="notifStatusText">Enable Push Alerts</span>
+                </button>
+
+                <!-- Audio Permission / Status Badge -->
+                <button id="unlockAudioBtn" onclick="unlockAudioContext()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="Click to ensure browser audio is unlocked">
                     <span id="audioStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span id="audioStatusText">Audio Standby</span>
                 </button>
@@ -138,16 +324,16 @@
                 <div class="lg:col-span-5">
                     <div id="alarmStatusCard" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 transition-all duration-300">
                         <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Alarm Status</span>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Next Upcoming Alarm</span>
                             <span id="alarmBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-                                No Alarm Set
+                                No Alarm Enabled
                             </span>
                         </div>
 
                         <!-- When Inactive -->
                         <div id="statusInactiveView" class="py-3 text-center space-y-1">
-                            <p class="text-sm font-medium text-slate-300">Ready to schedule</p>
-                            <p class="text-xs text-slate-500">Set a time below or use a quick-test preset</p>
+                            <p class="text-sm font-medium text-slate-300">All saved alarms are off</p>
+                            <p class="text-xs text-slate-500">Toggle an alarm below or create a new one</p>
                         </div>
 
                         <!-- When Active -->
@@ -155,7 +341,8 @@
                             <div class="flex items-baseline justify-between">
                                 <div>
                                     <div id="scheduledTimeText" class="text-2xl font-bold text-white font-mono">07:00 AM</div>
-                                    <div id="scheduledLabelText" class="text-xs text-indigo-300 font-medium truncate max-w-[180px]">Morning Wake-Up</div>
+                                    <div id="scheduledLabelText" class="text-xs text-indigo-300 font-medium truncate max-w-[185px]">Morning Wake-Up</div>
+                                    <div id="scheduledDaysText" class="text-[11px] text-slate-400 mt-0.5">One-Time</div>
                                 </div>
                                 <div class="text-right">
                                     <div class="text-[11px] text-slate-400 uppercase tracking-wider">Rings in</div>
@@ -171,32 +358,95 @@
                                 <span id="activeAlexaBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                                     🔊 Alexa Ready
                                 </span>
+                                <span id="activeSunriseBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    🌅 Sunrise Fade
+                                </span>
                             </div>
 
                             <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
                                 <span class="truncate max-w-[210px]" id="scheduledParentPreview">Parent: parent@example.com</span>
-                                <button onclick="cancelAlarm()" class="text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
-                                    Cancel
+                                <button onclick="disableAllAlarms()" class="text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg hover:bg-rose-500/10 transition cursor-pointer">
+                                    Pause All
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- On-Time Wake-Up Streak & Morning Badges Bar -->
+            <div class="mt-6 pt-5 border-t border-slate-800/80 relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/25 to-orange-600/25 border border-amber-500/40 flex items-center justify-center text-2xl shadow-inner shrink-0">
+                        🔥
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">On-Time Wake-Up Streak</span>
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+                                Best: <strong id="bestStreakDisplay" class="text-amber-300">0</strong>
+                            </span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-0.5">
+                            <span id="streakCountDisplay" class="font-mono text-2xl font-extrabold text-white">0</span>
+                            <span id="streakUnitDisplay" class="text-xs font-semibold text-slate-300">mornings in a row without snoozing</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unlockable Morning Badges -->
+                <div id="morningBadgesContainer" class="flex flex-wrap items-center gap-2">
+                    <span id="badge-1" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-900/70 text-slate-500 transition" title="Wake up on time without snoozing 1 morning">
+                        🌅 Early Bird (1d)
+                    </span>
+                    <span id="badge-3" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-900/70 text-slate-500 transition" title="3 mornings in a row without snoozing">
+                        ⚡ 3-Day Spark (3d)
+                    </span>
+                    <span id="badge-7" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-900/70 text-slate-500 transition" title="7 mornings in a row without snoozing">
+                        🔥 Unstoppable (7d)
+                    </span>
+                    <span id="badge-14" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-900/70 text-slate-500 transition" title="14 mornings in a row without snoozing">
+                        👑 Morning Legend (14d)
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.5 SAVED ALARMS SCHEDULE LIST (MULTI-ALARM + DAY-OF-WEEK TOGGLES) -->
+        <section id="savedAlarmsSection" class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">📅</span>
+                    <h2 class="text-base font-bold text-white">Saved Alarms &amp; Weekly Schedule</h2>
+                    <span id="savedAlarmsCountBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        0 Active
+                    </span>
+                </div>
+                <button type="button" onclick="loadSampleSchedule()"
+                    class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 transition cursor-pointer">
+                    + Add Sample Routines (School / Weekend / Study)
+                </button>
+            </div>
+
+            <div id="savedAlarmsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Saved alarm cards injected dynamically -->
+            </div>
         </section>
 
         <!-- 2. ALARM, ALEXA & PARENT EMAIL CONFIGURATION GRID -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Left Column: Time, Presets, Sound -->
+            <!-- Left Column: Time, Presets, Repeat Days, Sound, TTS & Sunrise -->
             <div class="lg:col-span-6 glass-card rounded-2xl p-6 space-y-5">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <h2 id="alarmFormHeading" class="text-base font-bold text-white flex items-center gap-2">
                         <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        1. Alarm Time &amp; Sound
+                        <span>1. Create / Edit Alarm &amp; Sound</span>
                     </h2>
-                    <span class="text-xs text-slate-400">Step 1 of 3</span>
+                    <span id="editingBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        Editing Alarm
+                    </span>
                 </div>
 
                 <!-- Time Picker -->
@@ -211,23 +461,23 @@
                 <!-- Quick Test Presets -->
                 <div class="space-y-2">
                     <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                        Quick-Test & Common Presets
+                        Quick-Test &amp; Common Presets
                     </span>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <button type="button" onclick="applyPresetSeconds(10)"
-                            class="px-3 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm">
+                            class="px-3 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm cursor-pointer">
                             <span>⚡ Test in 10s</span>
                         </button>
                         <button type="button" onclick="applyPresetMinutes(1)"
-                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer">
                             +1 Min
                         </button>
                         <button type="button" onclick="applyPresetMinutes(5)"
-                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer">
                             +5 Min
                         </button>
                         <button type="button" onclick="applyFixedTime('07:00:00')"
-                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+                            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer">
                             7:00 AM
                         </button>
                     </div>
@@ -238,8 +488,54 @@
                     <label for="alarmLabelInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
                         Alarm Label
                     </label>
-                    <input type="text" id="alarmLabelInput" placeholder="e.g., Morning Wake-Up" value="Morning Wake-Up"
+                    <input type="text" id="alarmLabelInput" placeholder="e.g., School Days, Weekend, Study Time" value="Morning Wake-Up"
                         class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
+                </div>
+
+                <!-- Mon-Sun Day-of-Week Repeat Checkboxes -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                            Repeat Days <span class="text-slate-500 font-normal">(None = One-Time)</span>
+                        </span>
+                        <div class="flex items-center gap-1.5 text-[11px]">
+                            <button type="button" onclick="setDaySelection([1,2,3,4,5])" class="text-indigo-300 hover:underline font-semibold cursor-pointer">Weekdays</button>
+                            <span class="text-slate-600">•</span>
+                            <button type="button" onclick="setDaySelection([0,6])" class="text-indigo-300 hover:underline font-semibold cursor-pointer">Weekend</button>
+                            <span class="text-slate-600">•</span>
+                            <button type="button" onclick="setDaySelection([])" class="text-slate-400 hover:underline cursor-pointer">One-Time</button>
+                        </div>
+                    </div>
+                    <div id="dayCheckboxesContainer" class="grid grid-cols-7 gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="1" class="day-checkbox sr-only peer">
+                            <span class="block text-center py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 peer-checked:bg-indigo-600 peer-checked:border-indigo-400 peer-checked:text-white transition select-none">Mon</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="2" class="day-checkbox sr-only peer">
+                            <span class="block text-center py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 peer-checked:bg-indigo-600 peer-checked:border-indigo-400 peer-checked:text-white transition select-none">Tue</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="3" class="day-checkbox sr-only peer">
+                            <span class="block text-center py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 peer-checked:bg-indigo-600 peer-checked:border-indigo-400 peer-checked:text-white transition select-none">Wed</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="4" class="day-checkbox sr-only peer">
+                            <span class="block text-center py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 peer-checked:bg-indigo-600 peer-checked:border-indigo-400 peer-checked:text-white transition select-none">Thu</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="5" class="day-checkbox sr-only peer">
+                            <span class="block text-center py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 peer-checked:bg-indigo-600 peer-checked:border-indigo-400 peer-checked:text-white transition select-none">Fri</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="6" class="day-checkbox sr-only peer">
+                            <span class="block text-center py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 peer-checked:bg-indigo-600 peer-checked:border-indigo-400 peer-checked:text-white transition select-none">Sat</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="0" class="day-checkbox sr-only peer">
+                            <span class="block text-center py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 peer-checked:bg-indigo-600 peer-checked:border-indigo-400 peer-checked:text-white transition select-none">Sun</span>
+                        </label>
+                    </div>
                 </div>
 
                 <!-- Ringtone Selector, Randomizer & Volume -->
@@ -271,9 +567,10 @@
 
                     <select id="soundSelect"
                         class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2.5 outline-none transition">
-                        <optgroup label="😂 Funny & Chaotic Alarms" class="bg-slate-900 text-indigo-300 font-semibold">
+                        <optgroup label="😂 Funny &amp; Chaotic Alarms" class="bg-slate-900 text-indigo-300 font-semibold">
                             <option value="wakeup-shout" class="bg-slate-900 text-white">🗣️ "WAKE UP!!!!! WAKE UP!!!" (Panicked Shouting)</option>
-                            <option value="parent-countdown" class="bg-slate-900 text-white">🚨 "Mom & Dad Are Counting to 3!"</option>
+                            <option value="custom-tts" class="bg-slate-900 text-white">🎙️ Custom Spoken Script (Your Exact Words!)</option>
+                            <option value="parent-countdown" class="bg-slate-900 text-white">🚨 "Mom &amp; Dad Are Counting to 3!"</option>
                             <option value="rooster" class="bg-slate-900 text-white">🐔 Dramatic Barnyard Rooster</option>
                             <option value="airhorn" class="bg-slate-900 text-white">🎺 Chaotic MLG Airhorn</option>
                             <option value="alien" class="bg-slate-900 text-white">🛸 Alien Abduction Tractor Beam</option>
@@ -295,6 +592,67 @@
                             class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
                         <span id="volumePercentText" class="text-xs font-mono text-slate-300 w-9 text-right">85%</span>
                     </div>
+                </div>
+
+                <!-- Custom Text-to-Speech Wake-Up Script Box -->
+                <div class="rounded-2xl bg-slate-900/85 border border-violet-500/30 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="customTtsInput" class="text-xs font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+                            <span>🗣️ Custom Text-to-Speech Alarm Script</span>
+                        </label>
+                        <button type="button" onclick="previewCustomTts()"
+                            class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-500/40 transition cursor-pointer">
+                            🎙️ Preview Voice
+                        </button>
+                    </div>
+
+                    <input type="text" id="customTtsInput"
+                        value="Get up! Bus leaves in 20 minutes!"
+                        placeholder="e.g., Get up! Bus leaves in 20 minutes!"
+                        class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-violet-400 focus:ring-2 focus:ring-violet-500/25 text-white text-xs sm:text-sm px-3.5 py-2 outline-none transition">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div>
+                            <label for="ttsVoiceSelect" class="block text-[11px] text-slate-400 mb-1">Voice</label>
+                            <select id="ttsVoiceSelect"
+                                class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white text-xs px-2.5 py-1.5 outline-none">
+                                <option value="">Default System Voice</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <label for="ttsPitchSlider">Voice Pitch</label>
+                                <span id="ttsPitchText" class="font-mono text-violet-300">1.20</span>
+                            </div>
+                            <input type="range" id="ttsPitchSlider" min="0.5" max="2.0" step="0.05" value="1.20"
+                                class="w-full accent-violet-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <label for="ttsRateSlider">Voice Speed</label>
+                                <span id="ttsRateText" class="font-mono text-violet-300">1.15x</span>
+                            </div>
+                            <input type="range" id="ttsRateSlider" min="0.6" max="1.8" step="0.05" value="1.15"
+                                class="w-full accent-violet-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gradual Volume Fade-In & Screen Sunrise Toggle -->
+                <div class="rounded-2xl bg-slate-900/85 border border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="sunriseFadeCheckbox" checked
+                            class="w-4 h-4 rounded border-slate-600 bg-slate-950 text-amber-500 focus:ring-amber-500/30 cursor-pointer">
+                        <div>
+                            <span class="block text-xs font-bold text-amber-300">🌅 Gradual Volume Fade-In &amp; Screen Sunrise</span>
+                            <span class="block text-[11px] text-slate-400">Starts quietly and brightens screen with warm dawn glow</span>
+                        </div>
+                    </label>
+                    <select id="sunriseDurationSelect"
+                        class="rounded-lg bg-slate-950 border border-slate-700 text-amber-200 text-xs font-semibold px-2.5 py-1.5 outline-none cursor-pointer">
+                        <option value="20">20s Ramp</option>
+                        <option value="30" selected>30s Ramp</option>
+                    </select>
                 </div>
 
                 <!-- Dedicated Alexa / Voice Monkey Integration Card -->
@@ -367,20 +725,6 @@
                 <div class="space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h2 class="text-base font-bold text-white flex items-center gap-2">
-                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                        </svg>
-                        3. Parent Email Notification
-                    </h2>
-                    <span class="text-xs text-slate-400">Step 3 of 3</span>
-                </div>
-            </div>
-
-            <!-- Right Column: Parent Email Alert Settings -->
-            <div class="lg:col-span-6 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                        <h2 class="text-base font-bold text-white flex items-center gap-2">
                             <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                             </svg>
@@ -406,6 +750,47 @@
                         </label>
                         <textarea id="customMessageInput" rows="2" placeholder="e.g., My alarm just went off! Please check on me if I don't reply in 10 minutes."
                             class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 text-white text-sm px-4 py-2 outline-none transition resize-none"></textarea>
+                    </div>
+
+                    <!-- Snooze Limit & Tattle-Tale Escalation Settings -->
+                    <div class="rounded-2xl bg-slate-900/85 border border-rose-500/35 p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                                <span>🚨 Snooze Limit &amp; "Tattle-Tale" Escalation</span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                                Anti-Oversleep
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label for="maxSnoozesSelect" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                                    Max Snoozes Allowed
+                                </label>
+                                <select id="maxSnoozesSelect"
+                                    class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-rose-400 text-white text-xs font-semibold px-3 py-2 outline-none cursor-pointer">
+                                    <option value="0">0 Snoozes (Strict — No Snooze)</option>
+                                    <option value="1">1 Snooze Max</option>
+                                    <option value="2" selected>2 Snoozes Max (Recommended)</option>
+                                    <option value="3">3 Snoozes Max</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="graceDurationSelect" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                                    Grace Timer Before Escalation
+                                </label>
+                                <select id="graceDurationSelect"
+                                    class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-rose-400 text-white text-xs font-semibold px-3 py-2 outline-none cursor-pointer">
+                                    <option value="120" selected>2 Minutes (120s Standard)</option>
+                                    <option value="30">30 Seconds (Quick Demo Test)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            If you exceed the snooze limit or ignore the alarm past the grace timer, volume jumps to <strong class="text-rose-300">100%</strong> and your parent receives an <strong class="text-rose-300">"URGENT: Still Asleep!"</strong> alert.
+                        </p>
                     </div>
 
                     <!-- Collapsible Advanced Auto-Send Webhook / EmailJS Panel -->
@@ -469,19 +854,19 @@
                     </div>
                 </div>
 
-                <!-- Primary Action CTA & Cancel Button -->
+                <!-- Primary Action CTA & Cancel Edit Button -->
                 <div class="pt-2 space-y-2.5">
                     <button type="button" id="setAlarmBtn" onclick="activateAlarm()"
                         class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
                         </svg>
-                        <span>Set &amp; Arm Alarm</span>
+                        <span id="setAlarmBtnText">Save &amp; Arm Alarm</span>
                     </button>
 
-                    <button type="button" id="formCancelAlarmBtn" onclick="cancelAlarm()"
-                        class="hidden w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 font-semibold text-xs sm:text-sm transition cursor-pointer">
-                        Cancel Armed Alarm
+                    <button type="button" id="cancelEditBtn" onclick="resetAlarmEditor()"
+                        class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                        Cancel Editing (Create New Alarm Instead)
                     </button>
                 </div>
             </div>
@@ -509,8 +894,11 @@
     </main>
 
     <!-- FULL-SCREEN RINGING OVERLAY MODAL -->
-    <div id="ringingModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
-        <div class="max-w-lg w-full rounded-3xl bg-slate-900 border-2 border-indigo-500 shadow-2xl shadow-indigo-500/40 p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
+    <div id="ringingModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+        <!-- Warm Sunrise Gradual Glow Overlay -->
+        <div id="sunriseGlowOverlay" class="fixed inset-0 pointer-events-none opacity-0 z-0"></div>
+
+        <div id="ringingModalCard" class="max-w-lg w-full rounded-3xl bg-slate-900 border-2 border-indigo-500 shadow-2xl shadow-indigo-500/40 p-6 sm:p-8 text-center space-y-5 relative overflow-hidden z-10">
             <!-- Animated Top Pulse Bar -->
             <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-500 via-indigo-500 to-emerald-400 animate-pulse"></div>
 
@@ -523,11 +911,43 @@
 
             <!-- Ringing Time & Label -->
             <div class="space-y-1">
-                <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold uppercase tracking-widest animate-pulse">
+                <div id="modalRingingBadge" class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold uppercase tracking-widest animate-pulse">
                     Alarm Ringing!
                 </div>
                 <div id="modalAlarmTime" class="font-mono text-4xl sm:text-5xl font-extrabold text-white pt-1">07:00 AM</div>
                 <div id="modalAlarmLabel" class="text-base sm:text-lg font-semibold text-indigo-300">Morning Wake-Up</div>
+            </div>
+
+            <!-- Tattle-Tale Grace Timer & Snooze Counter Bar -->
+            <div id="modalGraceStatusBar" class="rounded-xl bg-slate-950/90 border border-rose-500/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 font-semibold text-rose-300">
+                    <span>⏳ Tattle-Tale Escalation in:</span>
+                    <span id="modalGraceTimerText" class="font-mono font-extrabold text-white">02:00</span>
+                </div>
+                <div class="font-mono text-[11px] font-semibold text-amber-300">
+                    Snoozes: <span id="modalSnoozeCountText">0 / 2</span>
+                </div>
+            </div>
+
+            <!-- Escalated Warning Banner (Shown when Tattle-Tale triggers) -->
+            <div id="modalEscalationBanner" class="hidden rounded-xl bg-rose-600/25 border-2 border-rose-500 px-4 py-3 text-left space-y-1 animate-pulse">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-rose-200 flex items-center gap-1.5">
+                    <span>🚨 TATTLE-TALE ESCALATION ACTIVE!</span>
+                </div>
+                <p id="modalEscalationReasonText" class="text-xs text-rose-100">
+                    Volume boosted to 100% and parent alert upgraded to "URGENT: Still Asleep!"
+                </p>
+            </div>
+
+            <!-- Gradual Sunrise & Volume Ramp Progress Banner -->
+            <div id="modalFadeStatusBar" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/35 px-4 py-2.5 text-left space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-semibold text-amber-300">
+                    <span>🌅 Sunrise &amp; Gradual Volume Fade-In</span>
+                    <span id="modalFadePercentText" class="font-mono">5%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="modalFadeProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width: 5%;"></div>
+                </div>
             </div>
 
             <!-- Alexa / Voice Monkey Trigger Status Box -->
@@ -590,12 +1010,12 @@
 
             <!-- Snooze & Dismiss Controls -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <button type="button" onclick="snoozeAlarm()"
-                    class="py-3.5 px-5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-sm transition">
-                    💤 Snooze 5 Min
+                <button type="button" id="modalSnoozeBtn" onclick="snoozeAlarm()"
+                    class="py-3.5 px-5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="modalSnoozeBtnText">💤 Snooze 5 Min (2 left)</span>
                 </button>
                 <button type="button" onclick="dismissAlarm()"
-                    class="py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
+                    class="py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition cursor-pointer">
                     ✅ I'm Awake — Dismiss Alarm
                 </button>
             </div>
@@ -608,8 +1028,11 @@
             <div class="mx-auto w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl">
                 ☀️
             </div>
-            <div class="space-y-1.5">
+            <div class="space-y-2">
                 <h3 class="text-xl font-bold text-white">Good Morning! Alarm Dismissed</h3>
+                <div id="awakeStreakStatusPill" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">
+                    🔥 On-Time Streak: 1 Day!
+                </div>
                 <p class="text-xs sm:text-sm text-slate-400">
                     Would you like to send a quick follow-up confirmation email letting your parent know you are awake?
                 </p>
@@ -642,15 +1065,35 @@
         // 1. APPLICATION STATE
         // ==========================================
         const state = {
+            theme: 'indigo',
+            alarms: [], // Array of saved alarm objects { id, time24, label, daysOfWeek, soundType, customTtsText, ttsVoiceName, ttsPitch, ttsRate, sunriseFade, sunriseDuration, enabled, nextTimestamp }
+            editingAlarmId: null,
+            activeRingingAlarmId: null,
             alarmActive: false,
             alarmRinging: false,
-            targetTimestamp: null, // Epoch ms when alarm should ring
+            targetTimestamp: null, // Epoch ms when next alarm should ring
             alarmTimeStr: '',      // Formatted display string (e.g., "07:00:00 AM")
             alarmLabel: 'Morning Wake-Up',
             parentEmail: '',
             customMessage: '',
             soundType: 'wakeup-shout',
             volume: 0.85,
+            effectiveVolume: 0.85,
+            customTtsText: 'Get up! Bus leaves in 20 minutes!',
+            ttsVoiceName: '',
+            ttsPitch: 1.2,
+            ttsRate: 1.15,
+            sunriseFade: true,
+            sunriseDuration: 30,
+            maxSnoozes: 2,
+            graceDurationSec: 120,
+            snoozeCount: 0,
+            currentAlarmSnoozed: false,
+            escalated: false,
+            streakCount: 0,
+            bestStreak: 0,
+            lastStreakDate: '',
+            totalOnTimeWakeups: 0,
             alexaWebhookUrl: '',
             alexaAutoTrigger: true,
             autoSendMode: 'webhook', // 'webhook' or 'emailjs'
@@ -662,41 +1105,39 @@
             logs: []
         };
 
-        // Web Audio API & Speech Synthesis variables
+        // Web Audio API, Speech Synthesis, Grace Escalation & Sunrise Fade variables
         let audioCtx = null;
         let ringInterval = null;
         let testSoundTimeout = null;
+        let sunriseInterval = null;
+        let graceCountdownInterval = null;
+        let graceRemainingSec = 120;
         let activeNodes = [];
         let cycleCounter = 0;
+        let lastTriggeredSignature = '';
 
         // ==========================================
         // 5. WEB AUDIO API & SPEECH SYNTHESIZER
         // ==========================================
-        const SOUND_LOOP_DURATIONS = {
-            'wakeup-shout': 3400,
-            'parent-countdown': 4400,
-            'rooster': 3200,
-            'airhorn': 2400,
-            'alien': 4300,
-            'circus': 2600,
-            'classic-beep': 1100,
-            'harmonic-chime': 1300,
-            'urgent-pulse': 1050
-        };
-
         function unlockAudioContext() {
             try {
                 if (!audioCtx) {
                     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    audioCtx = new AudioContextClass();
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
                 }
-                if (audioCtx.state === 'suspended') {
+                if (audioCtx && audioCtx.state === 'suspended') {
                     audioCtx.resume();
                 }
-                document.getElementById('audioStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-                document.getElementById('audioStatusText').textContent = 'Audio Ready';
-            } catch (e) {
-                console.error('Web Audio API not supported:', e);
+                const dot = document.getElementById('audioStatusDot');
+                const txt = document.getElementById('audioStatusText');
+                if (dot && txt && audioCtx) {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    txt.textContent = 'Audio Ready';
+                }
+            } catch (err) {
+                console.warn('AudioContext unlock failed:', err);
             }
         }
 
@@ -707,19 +1148,37 @@
             };
         }
 
-        function speakAlarmPhrase(text, { rate = 1.15, pitch = 1.2, volume = 1.0 } = {}) {
+        const SOUND_LOOP_DURATIONS = {
+            'wakeup-shout': 3400,
+            'custom-tts': 4600,
+            'parent-countdown': 4400,
+            'rooster': 3200,
+            'airhorn': 2400,
+            'alien': 4300,
+            'circus': 2600,
+            'classic-beep': 1100,
+            'harmonic-chime': 1300,
+            'urgent-pulse': 1050
+        };
+        function speakAlarmPhrase(text, { rate = 1.15, pitch = 1.2, volume = 1.0, voiceName = '' } = {}) {
             try {
                 if (!('speechSynthesis' in window)) return;
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.rate = rate;
                 utterance.pitch = pitch;
-                utterance.volume = Math.min(1, Math.max(0, volume));
+                utterance.volume = Math.min(1, Math.max(0.05, volume));
 
                 const voices = window.speechSynthesis.getVoices();
-                const preferredVoice = voices.find(v => /en(-|_)(US|GB)/i.test(v.lang) && /Google|Samantha|Daniel|Alex|Microsoft/i.test(v.name))
-                    || voices.find(v => /^en/i.test(v.lang));
-                if (preferredVoice) utterance.voice = preferredVoice;
+                let chosenVoice = null;
+                if (voiceName) {
+                    chosenVoice = voices.find(v => v.name === voiceName);
+                }
+                if (!chosenVoice) {
+                    chosenVoice = voices.find(v => /en(-|_)(US|GB)/i.test(v.lang) && /Google|Samantha|Daniel|Alex|Microsoft/i.test(v.name))
+                        || voices.find(v => /^en/i.test(v.lang));
+                }
+                if (chosenVoice) utterance.voice = chosenVoice;
 
                 window.speechSynthesis.speak(utterance);
             } catch (e) {
@@ -727,22 +1186,53 @@
             }
         }
 
-        function playTonePattern() {
+        function playTonePattern(overrideType = null) {
             unlockAudioContext();
             if (!audioCtx) return;
 
             const now = audioCtx.currentTime;
-            const vol = Math.max(0.001, state.volume);
-            if (state.volume <= 0) return;
-            const type = document.getElementById('soundSelect').value;
+            const currentVol = state.alarmRinging ? state.effectiveVolume : state.volume;
+            const vol = Math.max(0.001, currentVol);
+            if (currentVol <= 0) return;
+            const type = overrideType || state.soundType || document.getElementById('soundSelect').value;
             cycleCounter++;
 
-            if (type === 'wakeup-shout') {
+            if (type === 'custom-tts') {
+                // Custom Text-to-Speech Wake-Up Script + bright morning chime intro
+                const scriptText = (state.customTtsText || document.getElementById('customTtsInput').value || 'Wake up! Time to get ready!').trim();
+                const pitchVal = parseFloat(state.ttsPitch || document.getElementById('ttsPitchSlider').value || 1.2);
+                const rateVal = parseFloat(state.ttsRate || document.getElementById('ttsRateSlider').value || 1.15);
+                const voiceVal = state.ttsVoiceName || document.getElementById('ttsVoiceSelect').value || '';
+
+                // Play quick attention chime before speaking user's script
+                [587.33, 880, 1174.66].forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(vol * 0.35, now + idx * 0.12 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.30);
+                    trackOscillator(osc);
+                });
+
+                speakAlarmPhrase(scriptText, {
+                    rate: rateVal,
+                    pitch: pitchVal,
+                    volume: currentVol,
+                    voiceName: voiceVal
+                });
+
+            } else if (type === 'wakeup-shout') {
                 // 1. "WAKE UP!!!!! WAKE UP!!!" (Panicked Shouting + frantic alarm synth hits)
                 speakAlarmPhrase('WAKE UP! WAKE UP! WAKE UP! GET OUT OF BED RIGHT NOW!', {
                     rate: 1.32,
                     pitch: 1.48,
-                    volume: state.volume
+                    volume: currentVol
                 });
 
                 const hits = [0, 0.22, 0.44, 0.78, 1.0, 1.22, 1.65, 1.85, 2.05, 2.25, 2.55, 2.75];
@@ -770,7 +1260,7 @@
                 speakAlarmPhrase('One... Two... Two and a half... WAKE UP BEFORE YOUR PARENT GETS THIS EMAIL!', {
                     rate: 1.12,
                     pitch: 1.18,
-                    volume: state.volume
+                    volume: currentVol
                 });
 
                 // Rising tension heartbeat thumps + final alarm sting
@@ -818,7 +1308,7 @@
                 speakAlarmPhrase('Cock-a-doodle-dooooo! Rise and shine!', {
                     rate: 1.08,
                     pitch: 1.55,
-                    volume: state.volume
+                    volume: currentVol
                 });
 
                 const syllables = [
@@ -897,7 +1387,7 @@
                 speakAlarmPhrase('Greetings human. Your sleep cycle has been terminated. Wake up immediately!', {
                     rate: 0.94,
                     pitch: 0.55,
-                    volume: state.volume
+                    volume: currentVol
                 });
 
                 const carrier = audioCtx.createOscillator();
@@ -1046,13 +1536,17 @@
             }
         }
 
-        function startRingtone(isPreview = false) {
+        function startRingtone(isPreview = false, overrideType = null) {
             stopRingtone();
-            const type = document.getElementById('soundSelect').value;
+            const type = overrideType || (isPreview ? document.getElementById('soundSelect').value : state.soundType);
             const intervalMs = SOUND_LOOP_DURATIONS[type] || 1500;
 
-            playTonePattern();
-            ringInterval = setInterval(playTonePattern, intervalMs);
+            if (isPreview) {
+                state.effectiveVolume = state.volume;
+            }
+
+            playTonePattern(type);
+            ringInterval = setInterval(() => playTonePattern(type), intervalMs);
 
             if (isPreview) {
                 state.isTestingSound = true;
@@ -1076,6 +1570,7 @@
                 clearTimeout(testSoundTimeout);
                 testSoundTimeout = null;
             }
+            stopSunriseFade();
             try {
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
@@ -1120,14 +1615,207 @@
             startRingtone(true);
         }
 
+        function previewCustomTts() {
+            unlockAudioContext();
+            stopRingtone();
+            const scriptText = document.getElementById('customTtsInput').value.trim() || 'Get up! Bus leaves in 20 minutes!';
+            const pitchVal = parseFloat(document.getElementById('ttsPitchSlider').value);
+            const rateVal = parseFloat(document.getElementById('ttsRateSlider').value);
+            const voiceVal = document.getElementById('ttsVoiceSelect').value;
+
+            state.customTtsText = scriptText;
+            state.ttsPitch = pitchVal;
+            state.ttsRate = rateVal;
+            state.ttsVoiceName = voiceVal;
+            saveSettings();
+
+            speakAlarmPhrase(scriptText, {
+                rate: rateVal,
+                pitch: pitchVal,
+                volume: state.volume,
+                voiceName: voiceVal
+            });
+            showToast('🎙️ Playing custom wake-up script...', 'info');
+        }
+
+        function populateTtsVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voiceSelect = document.getElementById('ttsVoiceSelect');
+            if (!voiceSelect) return;
+
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+
+            const currentVal = state.ttsVoiceName || voiceSelect.value;
+            voiceSelect.innerHTML = '<option value="">Default System Voice</option>';
+            voices.forEach(voice => {
+                const opt = document.createElement('option');
+                opt.value = voice.name;
+                opt.textContent = `${voice.name} (${voice.lang})`;
+                if (voice.name === currentVal) opt.selected = true;
+                voiceSelect.appendChild(opt);
+            });
+        }
+
+        // ==========================================
+        // 1.5 THEME ENGINE & DESKTOP PUSH NOTIFICATIONS
+        // ==========================================
+        function applyTheme(themeKey, shouldSave = true) {
+            const validThemes = ['indigo', 'cyberpunk', 'sunrise', 'light'];
+            const chosen = validThemes.includes(themeKey) ? themeKey : 'indigo';
+            state.theme = chosen;
+            document.documentElement.setAttribute('data-theme', chosen);
+
+            if (chosen === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+
+            const selectEl = document.getElementById('themeSelect');
+            if (selectEl && selectEl.value !== chosen) {
+                selectEl.value = chosen;
+            }
+
+            if (shouldSave) saveSettings();
+        }
+
+        function updateNotificationStatusUI() {
+            const dot = document.getElementById('notifStatusDot');
+            const text = document.getElementById('notifStatusText');
+            if (!dot || !text) return;
+
+            if (!('Notification' in window)) {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                text.textContent = 'Push Unsupported';
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = 'Push Alerts On';
+            } else if (Notification.permission === 'denied') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                text.textContent = 'Push Blocked';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = 'Enable Push Alerts';
+            }
+        }
+
+        async function requestDesktopNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Desktop notifications are not supported in this browser.', 'error');
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                sendDesktopNotification('GuardianWake Test Notification', 'Desktop pop-up alerts are active! You will be notified even in another tab.');
+                showToast('Sent test desktop notification!', 'success');
+                return;
+            }
+
+            try {
+                const permission = await Notification.requestPermission();
+                updateNotificationStatusUI();
+                if (permission === 'granted') {
+                    addLogEntry('PUSH', 'Desktop browser push notifications enabled.');
+                    sendDesktopNotification('GuardianWake Alerts Enabled 🔔', 'You will receive desktop pop-up notifications when any alarm rings.');
+                    showToast('Desktop push notifications enabled!', 'success');
+                } else {
+                    showToast('Notification permission was denied by browser.', 'error');
+                }
+            } catch (err) {
+                console.warn('Notification permission request failed:', err);
+            }
+        }
+
+        function sendDesktopNotification(title, body) {
+            try {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                const notif = new Notification(title, {
+                    body,
+                    tag: 'guardianwake-alarm-alert',
+                    requireInteraction: true
+                });
+                notif.onclick = () => {
+                    window.focus();
+                    notif.close();
+                };
+            } catch (err) {
+                console.warn('Desktop notification failed:', err);
+            }
+        }
+
+        // ==========================================
+        // 1.6 GRADUAL VOLUME FADE-IN & SCREEN SUNRISE
+        // ==========================================
+        function startSunriseFade(durationSeconds) {
+            stopSunriseFade();
+            const totalMs = Math.max(5, durationSeconds) * 1000;
+            const startTime = Date.now();
+            const targetVol = Math.max(0.05, state.volume);
+
+            // Start quietly at 5% of target volume
+            state.effectiveVolume = targetVol * 0.05;
+
+            const overlay = document.getElementById('sunriseGlowOverlay');
+            const statusBar = document.getElementById('modalFadeStatusBar');
+            const percentText = document.getElementById('modalFadePercentText');
+            const progressBar = document.getElementById('modalFadeProgressBar');
+
+            overlay.style.opacity = '0.08';
+            statusBar.classList.remove('hidden');
+            percentText.textContent = `${Math.round(state.effectiveVolume * 100)}% → ${Math.round(targetVol * 100)}%`;
+            progressBar.style.width = '5%';
+
+            sunriseInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(1, elapsed / totalMs);
+                const eased = 0.05 + 0.95 * progress;
+
+                state.effectiveVolume = targetVol * eased;
+                overlay.style.opacity = String((0.88 * progress).toFixed(2));
+                percentText.textContent = `${Math.round(state.effectiveVolume * 100)}% / ${Math.round(targetVol * 100)}%`;
+                progressBar.style.width = `${Math.round(eased * 100)}%`;
+
+                if (progress >= 1) {
+                    clearInterval(sunriseInterval);
+                    sunriseInterval = null;
+                }
+            }, 400);
+        }
+
+        function stopSunriseFade() {
+            if (sunriseInterval) {
+                clearInterval(sunriseInterval);
+                sunriseInterval = null;
+            }
+            const overlay = document.getElementById('sunriseGlowOverlay');
+            const statusBar = document.getElementById('modalFadeStatusBar');
+            if (overlay) overlay.style.opacity = '0';
+            if (statusBar) statusBar.classList.add('hidden');
+        }
+
         // ==========================================
         // 2. INITIALIZATION & LOCAL STORAGE
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
             loadSavedSettings();
-            if (!state.alarmActive) {
+            applyTheme(state.theme, false);
+            updateNotificationStatusUI();
+            populateTtsVoices();
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = populateTtsVoices;
+            }
+
+            if (!state.alarms.length) {
                 setDefaultTimeInput();
             }
+            recomputeAllAlarmSchedules();
+            renderSavedAlarms();
+            renderStreakUI();
             renderActivityLog();
             updateStatusUI();
             startClockLoop();
@@ -1135,7 +1823,19 @@
             // Event listeners for live input persistence & UI updates
             document.getElementById('volumeSlider').addEventListener('input', (e) => {
                 state.volume = parseFloat(e.target.value);
+                if (!state.alarmRinging) state.effectiveVolume = state.volume;
                 document.getElementById('volumePercentText').textContent = `${Math.round(state.volume * 100)}%`;
+                saveSettings();
+            });
+
+            document.getElementById('maxSnoozesSelect').addEventListener('change', (e) => {
+                state.maxSnoozes = parseInt(e.target.value, 10);
+                if (isNaN(state.maxSnoozes)) state.maxSnoozes = 2;
+                saveSettings();
+            });
+
+            document.getElementById('graceDurationSelect').addEventListener('change', (e) => {
+                state.graceDurationSec = parseInt(e.target.value, 10) || 120;
                 saveSettings();
             });
 
@@ -1148,6 +1848,33 @@
                 }
             });
 
+            document.getElementById('ttsPitchSlider').addEventListener('input', (e) => {
+                state.ttsPitch = parseFloat(e.target.value);
+                document.getElementById('ttsPitchText').textContent = state.ttsPitch.toFixed(2);
+                saveSettings();
+            });
+
+            document.getElementById('ttsRateSlider').addEventListener('input', (e) => {
+                state.ttsRate = parseFloat(e.target.value);
+                document.getElementById('ttsRateText').textContent = `${state.ttsRate.toFixed(2)}x`;
+                saveSettings();
+            });
+
+            document.getElementById('ttsVoiceSelect').addEventListener('change', (e) => {
+                state.ttsVoiceName = e.target.value;
+                saveSettings();
+            });
+
+            document.getElementById('sunriseFadeCheckbox').addEventListener('change', (e) => {
+                state.sunriseFade = e.target.checked;
+                saveSettings();
+            });
+
+            document.getElementById('sunriseDurationSelect').addEventListener('change', (e) => {
+                state.sunriseDuration = parseInt(e.target.value, 10) || 30;
+                saveSettings();
+            });
+
             document.getElementById('alexaAutoTriggerCheckbox').addEventListener('change', (e) => {
                 state.alexaAutoTrigger = e.target.checked;
                 saveSettings();
@@ -1158,6 +1885,7 @@
                 'parentEmailInput',
                 'alarmLabelInput',
                 'customMessageInput',
+                'customTtsInput',
                 'alexaWebhookInput',
                 'webhookUrlInput',
                 'emailJsServiceId',
@@ -1168,6 +1896,7 @@
                 if (el) {
                     el.addEventListener('input', () => {
                         state.alexaWebhookUrl = document.getElementById('alexaWebhookInput').value.trim();
+                        state.customTtsText = document.getElementById('customTtsInput').value;
                         saveSettings();
                         if (state.alarmActive) updateStatusUI();
                     });
@@ -1178,6 +1907,12 @@
         function loadSavedSettings() {
             try {
                 const saved = JSON.parse(localStorage.getItem('guardianWakeSettings') || '{}');
+                if (saved.theme) {
+                    state.theme = saved.theme;
+                }
+                if (Array.isArray(saved.alarms)) {
+                    state.alarms = saved.alarms;
+                }
                 if (saved.parentEmail) {
                     state.parentEmail = saved.parentEmail;
                     document.getElementById('parentEmailInput').value = saved.parentEmail;
@@ -1189,6 +1924,51 @@
                 if (saved.customMessage) {
                     state.customMessage = saved.customMessage;
                     document.getElementById('customMessageInput').value = saved.customMessage;
+                }
+                if (saved.customTtsText) {
+                    state.customTtsText = saved.customTtsText;
+                    document.getElementById('customTtsInput').value = saved.customTtsText;
+                }
+                if (saved.ttsVoiceName) {
+                    state.ttsVoiceName = saved.ttsVoiceName;
+                }
+                if (typeof saved.ttsPitch === 'number') {
+                    state.ttsPitch = saved.ttsPitch;
+                    document.getElementById('ttsPitchSlider').value = saved.ttsPitch;
+                    document.getElementById('ttsPitchText').textContent = saved.ttsPitch.toFixed(2);
+                }
+                if (typeof saved.ttsRate === 'number') {
+                    state.ttsRate = saved.ttsRate;
+                    document.getElementById('ttsRateSlider').value = saved.ttsRate;
+                    document.getElementById('ttsRateText').textContent = `${saved.ttsRate.toFixed(2)}x`;
+                }
+                if (typeof saved.sunriseFade === 'boolean') {
+                    state.sunriseFade = saved.sunriseFade;
+                    document.getElementById('sunriseFadeCheckbox').checked = saved.sunriseFade;
+                }
+                if (saved.sunriseDuration) {
+                    state.sunriseDuration = Number(saved.sunriseDuration) || 30;
+                    document.getElementById('sunriseDurationSelect').value = String(state.sunriseDuration);
+                }
+                if (typeof saved.maxSnoozes === 'number') {
+                    state.maxSnoozes = saved.maxSnoozes;
+                    document.getElementById('maxSnoozesSelect').value = String(saved.maxSnoozes);
+                }
+                if (typeof saved.graceDurationSec === 'number') {
+                    state.graceDurationSec = saved.graceDurationSec;
+                    document.getElementById('graceDurationSelect').value = String(saved.graceDurationSec);
+                }
+                if (typeof saved.streakCount === 'number') {
+                    state.streakCount = saved.streakCount;
+                }
+                if (typeof saved.bestStreak === 'number') {
+                    state.bestStreak = saved.bestStreak;
+                }
+                if (saved.lastStreakDate) {
+                    state.lastStreakDate = saved.lastStreakDate;
+                }
+                if (typeof saved.totalOnTimeWakeups === 'number') {
+                    state.totalOnTimeWakeups = saved.totalOnTimeWakeups;
                 }
                 if (saved.soundType) {
                     const legacyMap = {
@@ -1205,6 +1985,7 @@
                 }
                 if (typeof saved.volume === 'number') {
                     state.volume = saved.volume;
+                    state.effectiveVolume = saved.volume;
                     document.getElementById('volumeSlider').value = saved.volume;
                     document.getElementById('volumePercentText').textContent = `${Math.round(saved.volume * 100)}%`;
                 }
@@ -1236,12 +2017,24 @@
                     document.getElementById('emailJsPublicKey').value = saved.emailJsPublicKey;
                 }
 
-                // Restore active alarm state across page reloads
-                if (saved.alarmActive && saved.targetTimestamp) {
-                    state.alarmActive = true;
-                    state.targetTimestamp = saved.targetTimestamp;
-                    state.alarmTimeStr = saved.alarmTimeStr || formatDisplay12Hour(new Date(saved.targetTimestamp));
-                    document.getElementById('alarmTimeInput').value = formatTimeInput24(new Date(saved.targetTimestamp));
+                // Migrate legacy single active alarm if alarms list is empty
+                if (!state.alarms.length && saved.alarmActive && saved.targetTimestamp) {
+                    const dt = new Date(saved.targetTimestamp);
+                    state.alarms.push({
+                        id: 'alarm_' + Date.now(),
+                        time24: formatTimeInput24(dt),
+                        label: state.alarmLabel || 'Morning Wake-Up',
+                        daysOfWeek: [],
+                        soundType: state.soundType,
+                        customTtsText: state.customTtsText,
+                        ttsVoiceName: state.ttsVoiceName,
+                        ttsPitch: state.ttsPitch,
+                        ttsRate: state.ttsRate,
+                        sunriseFade: state.sunriseFade,
+                        sunriseDuration: state.sunriseDuration,
+                        enabled: true,
+                        nextTimestamp: saved.targetTimestamp
+                    });
                 }
 
                 const savedLogs = JSON.parse(localStorage.getItem('guardianWakeLogs') || '[]');
@@ -1256,12 +2049,26 @@
         function saveSettings() {
             try {
                 const payload = {
+                    theme: state.theme,
+                    alarms: state.alarms,
                     alarmActive: state.alarmActive,
                     targetTimestamp: state.targetTimestamp,
                     alarmTimeStr: state.alarmTimeStr,
                     parentEmail: document.getElementById('parentEmailInput').value.trim(),
                     alarmLabel: document.getElementById('alarmLabelInput').value.trim(),
                     customMessage: document.getElementById('customMessageInput').value.trim(),
+                    customTtsText: document.getElementById('customTtsInput').value.trim(),
+                    ttsVoiceName: document.getElementById('ttsVoiceSelect').value,
+                    ttsPitch: parseFloat(document.getElementById('ttsPitchSlider').value),
+                    ttsRate: parseFloat(document.getElementById('ttsRateSlider').value),
+                    sunriseFade: document.getElementById('sunriseFadeCheckbox').checked,
+                    sunriseDuration: parseInt(document.getElementById('sunriseDurationSelect').value, 10) || 30,
+                    maxSnoozes: parseInt(document.getElementById('maxSnoozesSelect').value, 10),
+                    graceDurationSec: parseInt(document.getElementById('graceDurationSelect').value, 10) || 120,
+                    streakCount: state.streakCount,
+                    bestStreak: state.bestStreak,
+                    lastStreakDate: state.lastStreakDate,
+                    totalOnTimeWakeups: state.totalOnTimeWakeups,
                     soundType: document.getElementById('soundSelect').value,
                     volume: parseFloat(document.getElementById('volumeSlider').value),
                     alexaWebhookUrl: document.getElementById('alexaWebhookInput').value.trim(),
@@ -1311,13 +2118,20 @@
             document.getElementById('liveClockTime').textContent = `${hrsStr}:${mins}:${secs}`;
             document.getElementById('liveClockAmPm').textContent = ampm;
 
-            // Check Active Alarm Countdown & Trigger
-            if (state.alarmActive && state.targetTimestamp && !state.alarmRinging) {
-                const diffMs = state.targetTimestamp - now.getTime();
+            // Check All Enabled Saved Alarms
+            if (!state.alarmRinging) {
+                const dueAlarm = state.alarms.find(a => a.enabled && a.nextTimestamp && a.nextTimestamp <= now.getTime());
+                if (dueAlarm) {
+                    triggerAlarm(dueAlarm);
+                    return;
+                }
+            }
 
-                if (diffMs <= 0) {
-                    triggerAlarm();
-                } else {
+            // Update Hero Countdown for Next Upcoming Enabled Alarm
+            const nextAlarm = getNextUpcomingAlarm();
+            if (nextAlarm && !state.alarmRinging) {
+                const diffMs = nextAlarm.nextTimestamp - now.getTime();
+                if (diffMs > 0) {
                     const totalSeconds = Math.ceil(diffMs / 1000);
                     const cHrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
                     const cMins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
@@ -1325,6 +2139,300 @@
                     document.getElementById('countdownDisplay').textContent = `${cHrs}:${cMins}:${cSecs}`;
                 }
             }
+        }
+
+        // ==========================================
+        // 4. TIME FORMATTING, REPEAT DAYS & MULTI-ALARM HELPERS
+        // ==========================================
+        const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const ORDERED_DAYS = [1, 2, 3, 4, 5, 6, 0]; // Mon -> Sun
+
+        function formatDaysSummary(daysOfWeek) {
+            if (!Array.isArray(daysOfWeek) || daysOfWeek.length === 0) return 'One-Time';
+            const sorted = [...new Set(daysOfWeek)].sort((a, b) => ORDERED_DAYS.indexOf(a) - ORDERED_DAYS.indexOf(b));
+            if (sorted.length === 7) return 'Every Day';
+            if (sorted.length === 5 && [1, 2, 3, 4, 5].every(d => sorted.includes(d))) return 'School Days (Mon–Fri)';
+            if (sorted.length === 2 && sorted.includes(0) && sorted.includes(6)) return 'Weekend (Sat–Sun)';
+            return sorted.map(d => DAY_NAMES[d]).join(', ');
+        }
+
+        function computeNextOccurrence(time24, daysOfWeek = [], fromMs = Date.now()) {
+            const parts = (time24 || '07:00:00').split(':').map(Number);
+            const h = parts[0] || 0;
+            const m = parts[1] || 0;
+            const s = parts[2] || 0;
+            const base = new Date(fromMs);
+
+            if (!Array.isArray(daysOfWeek) || daysOfWeek.length === 0) {
+                const candidate = new Date(fromMs);
+                candidate.setHours(h, m, s, 0);
+                if (candidate.getTime() <= fromMs) {
+                    candidate.setDate(candidate.getDate() + 1);
+                }
+                return candidate.getTime();
+            }
+
+            for (let offset = 0; offset <= 7; offset++) {
+                const candidate = new Date(fromMs);
+                candidate.setDate(base.getDate() + offset);
+                candidate.setHours(h, m, s, 0);
+                if (daysOfWeek.includes(candidate.getDay()) && candidate.getTime() > fromMs) {
+                    return candidate.getTime();
+                }
+            }
+            return null;
+        }
+
+        function recomputeAllAlarmSchedules() {
+            const nowMs = Date.now();
+            state.alarms.forEach(alarm => {
+                if (alarm.enabled) {
+                    if (!alarm.nextTimestamp || alarm.nextTimestamp <= nowMs) {
+                        alarm.nextTimestamp = computeNextOccurrence(alarm.time24, alarm.daysOfWeek, nowMs);
+                    }
+                }
+            });
+        }
+
+        function getNextUpcomingAlarm() {
+            const enabled = state.alarms.filter(a => a.enabled && a.nextTimestamp);
+            if (!enabled.length) return null;
+            return enabled.reduce((earliest, curr) => curr.nextTimestamp < earliest.nextTimestamp ? curr : earliest);
+        }
+
+        function getSelectedDaysFromUI() {
+            return [...document.querySelectorAll('.day-checkbox:checked')].map(cb => Number(cb.value));
+        }
+
+        function setDaySelection(daysArr) {
+            const set = new Set(daysArr);
+            document.querySelectorAll('.day-checkbox').forEach(cb => {
+                cb.checked = set.has(Number(cb.value));
+            });
+        }
+
+        function formatTime24To12(time24) {
+            const parts = (time24 || '07:00:00').split(':').map(Number);
+            let h = parts[0] || 0;
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            const m = String(parts[1] || 0).padStart(2, '0');
+            const s = parts[2] ? ':' + String(parts[2]).padStart(2, '0') : '';
+            return `${String(h).padStart(2, '0')}:${m}${s} ${ampm}`;
+        }
+
+        function renderSavedAlarms() {
+            const container = document.getElementById('savedAlarmsList');
+            const countBadge = document.getElementById('savedAlarmsCountBadge');
+            if (!container || !countBadge) return;
+
+            const activeCount = state.alarms.filter(a => a.enabled).length;
+            countBadge.textContent = `${activeCount} Active`;
+
+            if (!state.alarms.length) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-6 px-4 rounded-xl bg-slate-900/70 border border-dashed border-slate-700 space-y-2">
+                        <p class="text-xs sm:text-sm font-medium text-slate-300">No saved alarms yet.</p>
+                        <p class="text-xs text-slate-400">Set a time below and click <strong>Save &amp; Arm Alarm</strong>, or click <strong>+ Add Sample Routines</strong> above.</p>
+                    </div>`;
+                return;
+            }
+
+            const sorted = [...state.alarms].sort((a, b) => a.time24.localeCompare(b.time24));
+
+            container.innerHTML = sorted.map(alarm => {
+                const daysSet = new Set(alarm.daysOfWeek || []);
+                const dayPillsHtml = ORDERED_DAYS.map(d => {
+                    const active = daysSet.has(d);
+                    return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-800/80 text-slate-500'}">${DAY_NAMES[d][0]}</span>`;
+                }).join('');
+
+                const cardBorder = alarm.enabled
+                    ? 'border-indigo-500/45 bg-slate-900/90 shadow-md shadow-indigo-500/10'
+                    : 'border-slate-800 bg-slate-900/50 opacity-75';
+
+                return `
+                    <div class="rounded-2xl border p-4 flex flex-col justify-between gap-3 transition ${cardBorder}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-mono text-2xl font-extrabold text-white tracking-tight">${formatTime24To12(alarm.time24)}</div>
+                                <div class="text-xs font-semibold text-indigo-300 truncate">${escapeHtml(alarm.label)}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(formatDaysSummary(alarm.daysOfWeek))}</div>
+                            </div>
+                            <!-- Interactive On/Off Switch -->
+                            <button type="button" onclick="toggleSavedAlarm('${alarm.id}')"
+                                class="shrink-0 w-12 h-6 rounded-full p-0.5 transition cursor-pointer ${alarm.enabled ? 'bg-emerald-500' : 'bg-slate-700'}"
+                                title="${alarm.enabled ? 'Disable alarm' : 'Enable alarm'}"
+                                aria-label="Toggle ${escapeHtml(alarm.label)}">
+                                <span class="block w-5 h-5 rounded-full bg-white shadow transform transition ${alarm.enabled ? 'translate-x-6' : 'translate-x-0'}"></span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                            <div class="flex items-center gap-1">
+                                ${dayPillsHtml}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="editSavedAlarm('${alarm.id}')"
+                                    class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <button type="button" onclick="deleteSavedAlarm('${alarm.id}')"
+                                    class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 transition cursor-pointer">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSavedAlarm(id) {
+            const alarm = state.alarms.find(a => a.id === id);
+            if (!alarm) return;
+
+            alarm.enabled = !alarm.enabled;
+            if (alarm.enabled) {
+                alarm.nextTimestamp = computeNextOccurrence(alarm.time24, alarm.daysOfWeek, Date.now());
+                addLogEntry('SET', `Enabled "${alarm.label}" (${formatTime24To12(alarm.time24)} — ${formatDaysSummary(alarm.daysOfWeek)})`);
+                showToast(`Enabled "${alarm.label}"`, 'success');
+            } else {
+                alarm.nextTimestamp = null;
+                addLogEntry('CANCELLED', `Paused "${alarm.label}" (${formatTime24To12(alarm.time24)})`);
+                showToast(`Paused "${alarm.label}"`, 'info');
+            }
+
+            saveSettings();
+            renderSavedAlarms();
+            updateStatusUI();
+        }
+
+        function editSavedAlarm(id) {
+            const alarm = state.alarms.find(a => a.id === id);
+            if (!alarm) return;
+
+            state.editingAlarmId = alarm.id;
+            document.getElementById('alarmTimeInput').value = alarm.time24;
+            document.getElementById('alarmLabelInput').value = alarm.label;
+            setDaySelection(alarm.daysOfWeek || []);
+
+            if (alarm.soundType) {
+                document.getElementById('soundSelect').value = alarm.soundType;
+                state.soundType = alarm.soundType;
+            }
+            if (alarm.customTtsText) {
+                document.getElementById('customTtsInput').value = alarm.customTtsText;
+                state.customTtsText = alarm.customTtsText;
+            }
+            if (typeof alarm.sunriseFade === 'boolean') {
+                document.getElementById('sunriseFadeCheckbox').checked = alarm.sunriseFade;
+                state.sunriseFade = alarm.sunriseFade;
+            }
+            if (alarm.sunriseDuration) {
+                document.getElementById('sunriseDurationSelect').value = String(alarm.sunriseDuration);
+                state.sunriseDuration = alarm.sunriseDuration;
+            }
+
+            document.getElementById('editingBadge').classList.remove('hidden');
+            document.getElementById('setAlarmBtnText').textContent = 'Update Saved Alarm';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('alarmTimeInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast(`Editing "${alarm.label}"`, 'info');
+        }
+
+        function resetAlarmEditor() {
+            state.editingAlarmId = null;
+            document.getElementById('editingBadge').classList.add('hidden');
+            document.getElementById('setAlarmBtnText').textContent = 'Save & Arm Alarm';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function deleteSavedAlarm(id) {
+            const target = state.alarms.find(a => a.id === id);
+            state.alarms = state.alarms.filter(a => a.id !== id);
+            if (state.editingAlarmId === id) {
+                resetAlarmEditor();
+            }
+            saveSettings();
+            renderSavedAlarms();
+            updateStatusUI();
+            if (target) {
+                addLogEntry('CANCELLED', `Deleted alarm "${target.label}" (${formatTime24To12(target.time24)})`);
+                showToast(`Deleted "${target.label}"`, 'info');
+            }
+        }
+
+        function disableAllAlarms() {
+            state.alarms.forEach(a => {
+                a.enabled = false;
+                a.nextTimestamp = null;
+            });
+            state.alarmActive = false;
+            state.targetTimestamp = null;
+            saveSettings();
+            renderSavedAlarms();
+            updateStatusUI();
+            addLogEntry('CANCELLED', 'Paused all scheduled alarms.');
+            showToast('All alarms paused', 'info');
+        }
+
+        function loadSampleSchedule() {
+            const nowMs = Date.now();
+            const samples = [
+                {
+                    id: 'sample_school_' + Date.now(),
+                    time24: '06:45:00',
+                    label: 'School Days',
+                    daysOfWeek: [1, 2, 3, 4, 5],
+                    soundType: 'wakeup-shout',
+                    customTtsText: 'Get up! Bus leaves in 20 minutes!',
+                    ttsVoiceName: state.ttsVoiceName,
+                    ttsPitch: state.ttsPitch,
+                    ttsRate: state.ttsRate,
+                    sunriseFade: true,
+                    sunriseDuration: 30,
+                    enabled: true,
+                    nextTimestamp: computeNextOccurrence('06:45:00', [1, 2, 3, 4, 5], nowMs)
+                },
+                {
+                    id: 'sample_weekend_' + (Date.now() + 1),
+                    time24: '08:30:00',
+                    label: 'Weekend',
+                    daysOfWeek: [0, 6],
+                    soundType: 'harmonic-chime',
+                    customTtsText: 'Good morning! Enjoy your weekend!',
+                    ttsVoiceName: state.ttsVoiceName,
+                    ttsPitch: state.ttsPitch,
+                    ttsRate: state.ttsRate,
+                    sunriseFade: true,
+                    sunriseDuration: 30,
+                    enabled: true,
+                    nextTimestamp: computeNextOccurrence('08:30:00', [0, 6], nowMs)
+                },
+                {
+                    id: 'sample_study_' + (Date.now() + 2),
+                    time24: '16:00:00',
+                    label: 'Study Time',
+                    daysOfWeek: [1, 2, 3, 4],
+                    soundType: 'custom-tts',
+                    customTtsText: 'Time to start homework and study session!',
+                    ttsVoiceName: state.ttsVoiceName,
+                    ttsPitch: state.ttsPitch,
+                    ttsRate: state.ttsRate,
+                    sunriseFade: false,
+                    sunriseDuration: 20,
+                    enabled: false,
+                    nextTimestamp: null
+                }
+            ];
+
+            state.alarms.push(...samples);
+            saveSettings();
+            renderSavedAlarms();
+            updateStatusUI();
+            addLogEntry('SET', 'Added 3 sample weekly alarms (School Days, Weekend, Study Time).');
+            showToast('Added School Days, Weekend & Study Time routines!', 'success');
         }
 
         // ==========================================
@@ -1471,15 +2579,20 @@
             unlockAudioContext();
             stopRingtone();
 
-            const timeVal = document.getElementById('alarmTimeInput').value;
+            const rawTimeVal = document.getElementById('alarmTimeInput').value;
             const parentEmail = document.getElementById('parentEmailInput').value.trim();
             const label = document.getElementById('alarmLabelInput').value.trim() || 'Morning Wake-Up';
+            const daysOfWeek = getSelectedDaysFromUI();
             const customMsg = document.getElementById('customMessageInput').value.trim();
+            const customTts = document.getElementById('customTtsInput').value.trim() || 'Get up! Bus leaves in 20 minutes!';
+            const soundType = document.getElementById('soundSelect').value;
+            const sunriseFade = document.getElementById('sunriseFadeCheckbox').checked;
+            const sunriseDuration = parseInt(document.getElementById('sunriseDurationSelect').value, 10) || 30;
             const alexaUrl = document.getElementById('alexaWebhookInput').value.trim();
             const alexaAuto = document.getElementById('alexaAutoTriggerCheckbox').checked;
             const emailErrEl = document.getElementById('emailErrorMsg');
 
-            if (!timeVal) {
+            if (!rawTimeVal) {
                 showToast('Please select a valid alarm time.', 'error');
                 return;
             }
@@ -1498,24 +2611,16 @@
                 return;
             }
 
-            // Parse HH:MM or HH:MM:SS into next upcoming Date
-            const parts = timeVal.split(':').map(Number);
-            const now = new Date();
-            const target = new Date();
-            target.setHours(parts[0], parts[1], parts[2] || 0, 0);
+            const timeParts = rawTimeVal.split(':');
+            const time24 = `${timeParts[0].padStart(2, '0')}:${timeParts[1].padStart(2, '0')}:${(timeParts[2] || '00').padStart(2, '0')}`;
+            const nextTimestamp = computeNextOccurrence(time24, daysOfWeek, Date.now());
 
-            // If target time has already passed today, schedule for tomorrow
-            if (target.getTime() <= now.getTime()) {
-                target.setDate(target.getDate() + 1);
-            }
-
-            state.alarmActive = true;
-            state.alarmRinging = false;
-            state.targetTimestamp = target.getTime();
-            state.alarmTimeStr = formatDisplay12Hour(target);
-            state.alarmLabel = label;
             state.parentEmail = parentEmail;
             state.customMessage = customMsg;
+            state.customTtsText = customTts;
+            state.soundType = soundType;
+            state.sunriseFade = sunriseFade;
+            state.sunriseDuration = sunriseDuration;
             state.alexaWebhookUrl = alexaUrl;
             state.alexaAutoTrigger = alexaAuto;
             state.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
@@ -1523,23 +2628,47 @@
             state.emailJsTemplateId = document.getElementById('emailJsTemplateId').value.trim();
             state.emailJsPublicKey = document.getElementById('emailJsPublicKey').value.trim();
 
+            const alarmPayload = {
+                id: state.editingAlarmId || ('alarm_' + Date.now()),
+                time24,
+                label,
+                daysOfWeek,
+                soundType,
+                customTtsText: customTts,
+                ttsVoiceName: state.ttsVoiceName,
+                ttsPitch: state.ttsPitch,
+                ttsRate: state.ttsRate,
+                sunriseFade,
+                sunriseDuration,
+                enabled: true,
+                nextTimestamp
+            };
+
+            if (state.editingAlarmId) {
+                const idx = state.alarms.findIndex(a => a.id === state.editingAlarmId);
+                if (idx !== -1) {
+                    state.alarms[idx] = alarmPayload;
+                } else {
+                    state.alarms.push(alarmPayload);
+                }
+                resetAlarmEditor();
+            } else {
+                state.alarms.push(alarmPayload);
+            }
+
             saveSettings();
+            renderSavedAlarms();
             updateStatusUI();
 
+            const display12 = formatTime24To12(time24);
+            const daysLabel = formatDaysSummary(daysOfWeek);
             const alexaNote = (alexaUrl && alexaAuto) ? ' + Alexa Armed' : '';
-            addLogEntry('SET', `Alarm set for ${state.alarmTimeStr} ("${state.alarmLabel}") — Parent: ${state.parentEmail}${alexaNote}`);
-            showToast(`Alarm armed for ${state.alarmTimeStr}`, 'success');
+            addLogEntry('SET', `Saved & armed "${label}" at ${display12} (${daysLabel}) — Parent: ${state.parentEmail}${alexaNote}`);
+            showToast(`Alarm armed for ${display12} (${daysLabel})`, 'success');
         }
 
         function cancelAlarm() {
-            state.alarmActive = false;
-            state.alarmRinging = false;
-            state.targetTimestamp = null;
-            stopRingtone();
-            saveSettings();
-            updateStatusUI();
-            addLogEntry('CANCELLED', 'Scheduled alarm was cancelled.');
-            showToast('Alarm cancelled', 'info');
+            disableAllAlarms();
         }
 
         function updateStatusUI() {
@@ -1547,20 +2676,27 @@
             const badge = document.getElementById('alarmBadge');
             const inactiveView = document.getElementById('statusInactiveView');
             const activeView = document.getElementById('statusActiveView');
-            const formCancelBtn = document.getElementById('formCancelAlarmBtn');
             const alexaBadge = document.getElementById('activeAlexaBadge');
+            const sunriseBadge = document.getElementById('activeSunriseBadge');
 
-            if (state.alarmActive) {
+            const nextAlarm = getNextUpcomingAlarm();
+            state.alarmActive = Boolean(nextAlarm);
+            state.targetTimestamp = nextAlarm ? nextAlarm.nextTimestamp : null;
+
+            if (nextAlarm) {
+                state.alarmTimeStr = formatTime24To12(nextAlarm.time24);
+                state.alarmLabel = nextAlarm.label;
+
                 card.className = 'rounded-2xl bg-indigo-950/50 border border-indigo-500/50 p-5 transition-all duration-300 shadow-lg shadow-indigo-500/10';
                 badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
                 badge.textContent = 'Armed & Active';
                 inactiveView.classList.add('hidden');
                 activeView.classList.remove('hidden');
-                formCancelBtn.classList.remove('hidden');
 
-                document.getElementById('scheduledTimeText').textContent = state.alarmTimeStr;
-                document.getElementById('scheduledLabelText').textContent = state.alarmLabel;
-                document.getElementById('scheduledParentPreview').textContent = `Parent: ${state.parentEmail}`;
+                document.getElementById('scheduledTimeText').textContent = formatTime24To12(nextAlarm.time24);
+                document.getElementById('scheduledLabelText').textContent = nextAlarm.label;
+                document.getElementById('scheduledDaysText').textContent = formatDaysSummary(nextAlarm.daysOfWeek);
+                document.getElementById('scheduledParentPreview').textContent = `Parent: ${state.parentEmail || 'Not set'}`;
 
                 if (state.alexaWebhookUrl && state.alexaAutoTrigger) {
                     alexaBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-400/40';
@@ -1569,29 +2705,95 @@
                     alexaBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700';
                     alexaBadge.textContent = '🔇 Alexa Off';
                 }
+
+                if (nextAlarm.sunriseFade) {
+                    sunriseBadge.classList.remove('hidden');
+                    sunriseBadge.textContent = `🌅 ${nextAlarm.sunriseDuration || 30}s Sunrise`;
+                } else {
+                    sunriseBadge.classList.add('hidden');
+                }
             } else {
                 card.className = 'rounded-2xl bg-slate-900/90 border border-slate-800 p-5 transition-all duration-300';
                 badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
-                badge.textContent = 'Disarmed';
+                badge.textContent = 'No Alarm Enabled';
                 inactiveView.classList.remove('hidden');
                 activeView.classList.add('hidden');
-                formCancelBtn.classList.add('hidden');
             }
         }
 
-        async function triggerAlarm() {
+        async function triggerAlarm(alarmObj = null) {
+            const activeAlarm = alarmObj || getNextUpcomingAlarm() || {
+                id: 'ad_hoc',
+                time24: formatTimeInput24(new Date()),
+                label: state.alarmLabel || 'Morning Wake-Up',
+                daysOfWeek: [],
+                soundType: state.soundType,
+                customTtsText: state.customTtsText,
+                sunriseFade: state.sunriseFade,
+                sunriseDuration: state.sunriseDuration
+            };
+
+            const sig = `${activeAlarm.id}_${Math.floor(Date.now() / 10000)}`;
+            if (lastTriggeredSignature === sig) return;
+            lastTriggeredSignature = sig;
+
+            const isSnoozedRing = Boolean(activeAlarm.isSnoozeInstance);
+            if (!isSnoozedRing) {
+                state.snoozeCount = 0;
+                state.currentAlarmSnoozed = false;
+                state.escalated = false;
+            }
+
             state.alarmRinging = true;
-            state.alarmActive = false;
+            state.activeRingingAlarmId = activeAlarm.id;
+            state.alarmTimeStr = formatTime24To12(activeAlarm.time24);
+            state.alarmLabel = activeAlarm.label;
+            state.soundType = activeAlarm.soundType || state.soundType;
+            if (activeAlarm.customTtsText) state.customTtsText = activeAlarm.customTtsText;
+
+            // Update repeating vs one-time schedule in saved alarms
+            const stored = state.alarms.find(a => a.id === activeAlarm.id);
+            if (stored) {
+                if (Array.isArray(stored.daysOfWeek) && stored.daysOfWeek.length > 0) {
+                    stored.nextTimestamp = computeNextOccurrence(stored.time24, stored.daysOfWeek, Date.now() + 1500);
+                } else {
+                    stored.enabled = false;
+                    stored.nextTimestamp = null;
+                }
+            }
+
             saveSettings();
+            renderSavedAlarms();
             updateStatusUI();
 
-            // 1. Start loud Web Audio API ringtone
-            startRingtone(false);
+            // 1. Configure Gradual Volume Fade-In & Screen Sunrise (unless already escalated)
+            const useSunrise = !state.escalated && (typeof activeAlarm.sunriseFade === 'boolean' ? activeAlarm.sunriseFade : state.sunriseFade);
+            const rampSecs = activeAlarm.sunriseDuration || state.sunriseDuration || 30;
+            if (useSunrise) {
+                startSunriseFade(rampSecs);
+            } else {
+                state.effectiveVolume = state.escalated ? 1.0 : state.volume;
+                stopSunriseFade();
+            }
 
-            // 2. Build email subject, body, and mailto URL
+            // 2. Start Web Audio API / Speech Synthesis ringtone
+            startRingtone(false, state.soundType);
+
+            // 3. Fire Desktop Push Notification (visible even in background tabs)
+            sendDesktopNotification(
+                `⏰ Alarm Ringing: ${state.alarmLabel}`,
+                `Scheduled for ${state.alarmTimeStr}. Parent alert prepared for ${state.parentEmail || 'parent'}.`
+            );
+
+            // 4. Reset Ringing Modal Visual State & Snooze Controls
+            resetRingingModalEscalationUI();
+            updateModalSnoozeButtonUI();
+            startGraceCountdownTimer();
+
+            // 5. Build email subject, body, and mailto URL
             const emailPayload = buildParentAlertEmail();
 
-            // 3. Populate Ringing Modal
+            // 6. Populate Ringing Modal
             document.getElementById('modalAlarmTime').textContent = state.alarmTimeStr;
             document.getElementById('modalAlarmLabel').textContent = state.alarmLabel;
             document.getElementById('modalParentEmail').textContent = state.parentEmail;
@@ -1602,20 +2804,20 @@
             const webhookStatusText = document.getElementById('modalWebhookStatusText');
 
             deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-            deliveryBadge.textContent = 'Mailto Triggered';
+            deliveryBadge.textContent = state.escalated ? 'URGENT Alert Ready' : 'Mailto Triggered';
             webhookStatusText.textContent = 'We attempted to open your email client automatically. If your browser blocked the popup, click "Send Email to Parent Now" below:';
 
             document.getElementById('ringingModal').classList.remove('hidden');
 
             addLogEntry('TRIGGERED', `Alarm rang at ${state.alarmTimeStr} ("${state.alarmLabel}")!`);
 
-            // 4. Execute Alexa / Voice Monkey Webhook if configured & auto-trigger enabled
+            // 7. Execute Alexa / Voice Monkey Webhook if configured & auto-trigger enabled
             executeAlexaAlertOnRing();
 
-            // 5. Automatically trigger Background Parent Webhook/EmailJS if configured
+            // 8. Automatically trigger Background Parent Webhook/EmailJS if configured
             triggerBackgroundAutoSend(emailPayload);
 
-            // 6. Automatically attempt mailto: redirect
+            // 9. Automatically attempt mailto: redirect
             try {
                 const mailLink = document.createElement('a');
                 mailLink.href = emailPayload.mailtoUrl;
@@ -1626,6 +2828,146 @@
                 addLogEntry('EMAIL', `Initiated automatic mailto alert to ${state.parentEmail}`);
             } catch (err) {
                 console.warn('Automatic mailto redirect prevented by browser:', err);
+            }
+        }
+
+        function stopGraceCountdownTimer() {
+            if (graceCountdownInterval) {
+                clearInterval(graceCountdownInterval);
+                graceCountdownInterval = null;
+            }
+        }
+
+        function startGraceCountdownTimer() {
+            stopGraceCountdownTimer();
+            const graceSec = parseInt(document.getElementById('graceDurationSelect').value, 10) || state.graceDurationSec || 120;
+            graceRemainingSec = graceSec;
+            renderGraceTimerDisplay();
+
+            graceCountdownInterval = setInterval(() => {
+                if (!state.alarmRinging) {
+                    stopGraceCountdownTimer();
+                    return;
+                }
+                if (state.escalated) {
+                    stopGraceCountdownTimer();
+                    return;
+                }
+                graceRemainingSec = Math.max(0, graceRemainingSec - 1);
+                renderGraceTimerDisplay();
+
+                if (graceRemainingSec <= 0) {
+                    stopGraceCountdownTimer();
+                    triggerTattleTaleEscalation(`Ignored alarm past ${graceSec}s grace timer`);
+                }
+            }, 1000);
+        }
+
+        function renderGraceTimerDisplay() {
+            const timerEl = document.getElementById('modalGraceTimerText');
+            const snoozeEl = document.getElementById('modalSnoozeCountText');
+            if (timerEl) {
+                const mins = String(Math.floor(graceRemainingSec / 60)).padStart(2, '0');
+                const secs = String(graceRemainingSec % 60).padStart(2, '0');
+                timerEl.textContent = state.escalated ? 'ESCALATED' : `${mins}:${secs}`;
+            }
+            if (snoozeEl) {
+                snoozeEl.textContent = `${state.snoozeCount} / ${state.maxSnoozes}`;
+            }
+        }
+
+        function resetRingingModalEscalationUI() {
+            const card = document.getElementById('ringingModalCard');
+            const badge = document.getElementById('modalRingingBadge');
+            const banner = document.getElementById('modalEscalationBanner');
+
+            if (state.escalated) {
+                card.className = 'max-w-lg w-full rounded-3xl bg-slate-900 border-2 border-rose-500 shadow-2xl shadow-rose-500/50 p-6 sm:p-8 text-center space-y-5 relative overflow-hidden z-10';
+                badge.className = 'inline-block px-3 py-1 rounded-full bg-rose-600 text-white border border-rose-300 text-xs font-extrabold uppercase tracking-widest animate-pulse';
+                badge.textContent = '🚨 URGENT: STILL ASLEEP!';
+                banner.classList.remove('hidden');
+            } else {
+                card.className = 'max-w-lg w-full rounded-3xl bg-slate-900 border-2 border-indigo-500 shadow-2xl shadow-indigo-500/40 p-6 sm:p-8 text-center space-y-5 relative overflow-hidden z-10';
+                badge.className = 'inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold uppercase tracking-widest animate-pulse';
+                badge.textContent = 'Alarm Ringing!';
+                banner.classList.add('hidden');
+            }
+        }
+
+        function updateModalSnoozeButtonUI() {
+            const btn = document.getElementById('modalSnoozeBtn');
+            const txt = document.getElementById('modalSnoozeBtnText');
+            if (!btn || !txt) return;
+
+            const remaining = Math.max(0, state.maxSnoozes - state.snoozeCount);
+            if (remaining <= 0 || state.escalated) {
+                btn.disabled = true;
+                txt.textContent = `🚫 Snooze Limit Reached (${state.snoozeCount}/${state.maxSnoozes})`;
+            } else {
+                btn.disabled = false;
+                txt.textContent = `💤 Snooze 5 Min (${remaining} left)`;
+            }
+            renderGraceTimerDisplay();
+        }
+
+        function triggerTattleTaleEscalation(reason) {
+            if (state.escalated) return;
+            state.escalated = true;
+            state.currentAlarmSnoozed = true;
+            stopGraceCountdownTimer();
+
+            // Break active streak on escalation
+            if (state.streakCount > 0) {
+                state.streakCount = 0;
+                renderStreakUI();
+            }
+
+            // Boost volume immediately to 100% and cancel gentle fade-in
+            stopSunriseFade();
+            state.volume = 1.0;
+            state.effectiveVolume = 1.0;
+            document.getElementById('volumeSlider').value = '1';
+            document.getElementById('volumePercentText').textContent = '100%';
+            saveSettings();
+
+            // Update Ringing Modal to High-Urgency Escalated State
+            resetRingingModalEscalationUI();
+            updateModalSnoozeButtonUI();
+            document.getElementById('modalEscalationReasonText').textContent =
+                `Reason: ${reason}. Volume boosted to 100% and parent email upgraded to "URGENT: Still Asleep!"`;
+
+            // Upgrade parent email payload & mailto link
+            const urgentPayload = buildParentAlertEmail();
+            document.getElementById('modalMailtoLink').href = urgentPayload.mailtoUrl;
+
+            const deliveryBadge = document.getElementById('modalEmailDeliveryBadge');
+            const webhookStatusText = document.getElementById('modalWebhookStatusText');
+            deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white border border-rose-300 animate-pulse';
+            deliveryBadge.textContent = 'URGENT: Still Asleep!';
+            webhookStatusText.textContent = 'Tattle-Tale Escalation upgraded your parent alert to "URGENT: Still Asleep!" — click below if your mail app did not open:';
+
+            addLogEntry('ESCALATED', `Tattle-Tale Escalation (${reason}) — Volume 100% & "URGENT: Still Asleep!" sent to ${state.parentEmail}`);
+            showToast('🚨 Tattle-Tale Escalation! Volume 100% & URGENT parent alert!', 'error');
+
+            // Desktop Push Notification
+            sendDesktopNotification(
+                `🚨 URGENT: Still Asleep! (${state.alarmLabel})`,
+                `Tattle-Tale Escalation triggered! Volume boosted to 100% and parent alert upgraded for ${state.parentEmail}.`
+            );
+
+            // Re-send background Webhook / EmailJS with URGENT payload
+            triggerBackgroundAutoSend(urgentPayload);
+
+            // Attempt automatic mailto: launch with upgraded subject/body
+            try {
+                const mailLink = document.createElement('a');
+                mailLink.href = urgentPayload.mailtoUrl;
+                mailLink.style.display = 'none';
+                document.body.appendChild(mailLink);
+                mailLink.click();
+                document.body.removeChild(mailLink);
+            } catch (err) {
+                console.warn('Escalated mailto redirect blocked by browser:', err);
             }
         }
 
@@ -1672,25 +3014,32 @@
 
         function buildParentAlertEmail() {
             const nowStr = new Date().toLocaleString();
-            const subject = `Alarm Alert: ${state.alarmLabel} at ${state.alarmTimeStr}`;
+            const isUrgent = Boolean(state.escalated);
+            const subject = isUrgent
+                ? `URGENT: Still Asleep! (${state.alarmLabel} at ${state.alarmTimeStr})`
+                : `Alarm Alert: ${state.alarmLabel} at ${state.alarmTimeStr}`;
             const customNoteSection = state.customMessage
                 ? `\nNote from your child:\n"${state.customMessage}"\n`
+                : '';
+            const escalationSection = isUrgent
+                ? `\n🚨 TATTLE-TALE ESCALATION NOTICE:\nYour child exceeded the snooze limit (${state.snoozeCount}/${state.maxSnoozes} snoozes) or did not dismiss the alarm within the grace period. Alarm volume has been boosted to 100%.\n`
                 : '';
 
             const body =
 `Hello,
 
-This is an automated notification from GuardianWake Alarm Clock.
+${isUrgent ? '🚨 URGENT ESCALATION ALERT from GuardianWake Alarm Clock!' : 'This is an automated notification from GuardianWake Alarm Clock.'}
 
 • Alarm Label: ${state.alarmLabel}
 • Scheduled Time: ${state.alarmTimeStr}
 • Triggered At: ${nowStr}
-• Status: Alarm is currently ringing
-${customNoteSection}
+• Status: ${isUrgent ? 'URGENT — Still Asleep! (Volume 100%)' : 'Alarm is currently ringing'}
+• Snoozes Used: ${state.snoozeCount} / ${state.maxSnoozes}
+${escalationSection}${customNoteSection}
 Sent via GuardianWake Parent-Alert Alarm.`;
 
             const mailtoUrl = `mailto:${encodeURIComponent(state.parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-            return { subject, body, mailtoUrl, timestamp: nowStr };
+            return { subject, body, mailtoUrl, timestamp: nowStr, urgent: isUrgent };
         }
 
         async function triggerBackgroundAutoSend(emailPayload) {
@@ -1717,9 +3066,9 @@ Sent via GuardianWake Parent-Alert Alarm.`;
                     });
 
                     deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-                    deliveryBadge.textContent = 'Webhook Sent ✓';
+                    deliveryBadge.textContent = state.escalated ? 'URGENT Webhook Sent ✓' : 'Webhook Sent ✓';
                     webhookStatusText.textContent = 'Background webhook POST request dispatched automatically! You can also send a direct email via your mail app below:';
-                    addLogEntry('WEBHOOK', `Auto-sent background webhook alert for ${state.parentEmail}`);
+                    addLogEntry('WEBHOOK', `Auto-sent ${state.escalated ? 'URGENT ' : ''}background webhook alert for ${state.parentEmail}`);
                 } catch (err) {
                     deliveryBadge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
                     deliveryBadge.textContent = 'Webhook Failed';
@@ -1792,29 +3141,155 @@ Sent via GuardianWake Parent-Alert Alarm.`;
         }
 
         function snoozeAlarm() {
+            if (state.snoozeCount >= state.maxSnoozes) {
+                triggerTattleTaleEscalation(`Reached max snooze limit (${state.maxSnoozes}/${state.maxSnoozes})`);
+                return;
+            }
+
+            state.snoozeCount += 1;
+            state.currentAlarmSnoozed = true;
+
+            // Snoozing breaks the on-time no-snooze streak
+            if (state.streakCount > 0) {
+                state.streakCount = 0;
+                renderStreakUI();
+            }
+
+            // If user just used their final allowed snooze, trigger Tattle-Tale Escalation right away
+            if (state.snoozeCount >= state.maxSnoozes) {
+                addLogEntry('SNOOZED', `Used final snooze (${state.snoozeCount}/${state.maxSnoozes}) — triggering Tattle-Tale Escalation!`);
+                triggerTattleTaleEscalation(`Hit max snooze cap (${state.snoozeCount}/${state.maxSnoozes} snoozes)`);
+                return;
+            }
+
+            stopGraceCountdownTimer();
             stopRingtone();
             state.alarmRinging = false;
             document.getElementById('ringingModal').classList.add('hidden');
 
             const snoozeTarget = new Date(Date.now() + 5 * 60 * 1000);
-            state.alarmActive = true;
-            state.targetTimestamp = snoozeTarget.getTime();
-            state.alarmTimeStr = formatDisplay12Hour(snoozeTarget);
+            const snoozeTime24 = formatTimeInput24(snoozeTarget);
+            const snoozeDisplay = formatDisplay12Hour(snoozeTarget);
+            const remaining = state.maxSnoozes - state.snoozeCount;
+
+            state.alarms.push({
+                id: 'snooze_' + Date.now(),
+                time24: snoozeTime24,
+                label: `${state.alarmLabel} (Snooze ${state.snoozeCount}/${state.maxSnoozes})`,
+                daysOfWeek: [],
+                soundType: state.soundType,
+                customTtsText: state.customTtsText,
+                sunriseFade: false,
+                sunriseDuration: 20,
+                enabled: true,
+                isSnoozeInstance: true,
+                nextTimestamp: snoozeTarget.getTime()
+            });
 
             saveSettings();
+            renderSavedAlarms();
             updateStatusUI();
-            addLogEntry('SNOOZED', `Alarm snoozed for 5 minutes — will ring again at ${state.alarmTimeStr}`);
-            showToast(`Snoozed for 5 minutes (${state.alarmTimeStr})`, 'info');
+            addLogEntry('SNOOZED', `Alarm snoozed (${state.snoozeCount}/${state.maxSnoozes} used, ${remaining} left) — rings again at ${snoozeDisplay}`);
+            showToast(`Snoozed 5 min (${remaining} snooze${remaining === 1 ? '' : 's'} left)`, 'info');
+        }
+
+        function dismissAlarm() {
+            stopGraceCountdownTimer();
+            stopRingtone();
+            state.alarmRinging = false;
+            state.activeRingingAlarmId = null;
+
+            const wasOnTime = !state.currentAlarmSnoozed && !state.escalated;
+            const awakePill = document.getElementById('awakeStreakStatusPill');
+
+            if (wasOnTime) {
+                const todayKey = new Date().toISOString().slice(0, 10);
+                state.totalOnTimeWakeups += 1;
+                if (state.lastStreakDate !== todayKey) {
+                    state.streakCount += 1;
+                    state.lastStreakDate = todayKey;
+                } else if (state.streakCount === 0) {
+                    state.streakCount = 1;
+                }
+                state.bestStreak = Math.max(state.bestStreak, state.streakCount);
+                renderStreakUI();
+
+                if (awakePill) {
+                    awakePill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35';
+                    awakePill.textContent = `🔥 On-Time Streak: ${state.streakCount} ${state.streakCount === 1 ? 'Morning' : 'Mornings'}!`;
+                }
+                addLogEntry('STREAK', `On-time wake-up without snoozing! Streak: ${state.streakCount} (Best: ${state.bestStreak})`);
+            } else {
+                state.streakCount = 0;
+                renderStreakUI();
+                if (awakePill) {
+                    awakePill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35';
+                    awakePill.textContent = '⚠️ Streak Reset (Snoozed or Escalated)';
+                }
+            }
+
+            // Reset per-alarm snooze/escalation state for the next scheduled alarm
+            state.snoozeCount = 0;
+            state.currentAlarmSnoozed = false;
+            state.escalated = false;
+
+            saveSettings();
+            document.getElementById('ringingModal').classList.add('hidden');
+            renderSavedAlarms();
+            updateStatusUI();
+
+            addLogEntry('DISMISSED', `Alarm "${state.alarmLabel}" dismissed (I'm Awake).`);
+
+            // Prepare follow-up "I'm awake!" email link
+            const awakeTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const subject = `I'm Awake! (${state.alarmLabel})`;
+            const body =
+`Hi!
+
+Just letting you know I am awake and turned off my "${state.alarmLabel}" alarm at ${awakeTime}.${wasOnTime ? `\n🔥 Current On-Time Wake-Up Streak: ${state.streakCount} morning(s) in a row!` : ''}
+
+Have a great day!`;
+
+            const awakeMailto = `mailto:${encodeURIComponent(state.parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            document.getElementById('awakeMailtoLink').href = awakeMailto;
+            document.getElementById('awakeFollowUpModal').classList.remove('hidden');
+        }
+
+        function renderStreakUI() {
+            const countEl = document.getElementById('streakCountDisplay');
+            const unitEl = document.getElementById('streakUnitDisplay');
+            const bestEl = document.getElementById('bestStreakDisplay');
+            if (!countEl || !bestEl) return;
+
+            countEl.textContent = String(state.streakCount);
+            bestEl.textContent = String(state.bestStreak);
+            if (unitEl) {
+                unitEl.textContent = state.streakCount === 1
+                    ? 'morning in a row without snoozing'
+                    : 'mornings in a row without snoozing';
+            }
+
+            const milestones = [1, 3, 7, 14];
+            milestones.forEach(days => {
+                const badge = document.getElementById(`badge-${days}`);
+                if (!badge) return;
+                const unlocked = state.streakCount >= days || state.bestStreak >= days;
+                if (unlocked) {
+                    badge.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold border border-amber-400/50 bg-amber-500/20 text-amber-200 shadow-sm shadow-amber-500/10 transition';
+                } else {
+                    badge.className = 'px-2.5 py-1 rounded-xl text-[11px] font-semibold border border-slate-800 bg-slate-900/70 text-slate-500 transition';
+                }
+            });
         }
 
         function dismissAlarm() {
             stopRingtone();
             state.alarmRinging = false;
-            state.alarmActive = false;
-            state.targetTimestamp = null;
+            state.activeRingingAlarmId = null;
 
             saveSettings();
             document.getElementById('ringingModal').classList.add('hidden');
+            renderSavedAlarms();
             updateStatusUI();
 
             addLogEntry('DISMISSED', `Alarm "${state.alarmLabel}" dismissed (I'm Awake).`);
@@ -1912,6 +3387,9 @@ Have a great day!`;
             const badgeStyles = {
                 SET: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
                 TRIGGERED: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                ESCALATED: 'bg-rose-600/30 text-rose-200 border-rose-400/50',
+                STREAK: 'bg-amber-500/25 text-amber-200 border-amber-400/40',
+                PUSH: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
                 ALEXA: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
                 EMAIL: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
                 WEBHOOK: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
