@@ -318,6 +318,27 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Anti-Relapse "Are You Still Awake?" Live Check-In Bar (Shown after dismissal when enabled) -->
+            <div id="antiRelapseBanner" class="hidden mt-4 rounded-2xl bg-indigo-950/80 border border-indigo-400/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs">
+                    <span id="antiRelapseBannerIcon" class="text-lg">🛡️</span>
+                    <div>
+                        <div id="antiRelapseBannerTitle" class="font-bold text-white">Anti-Relapse Check-In Armed</div>
+                        <div id="antiRelapseBannerSub" class="text-slate-300">Confirmation check in <span id="antiRelapseTimerText" class="font-mono font-bold text-indigo-300">05:00</span></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="antiRelapseConfirmBtn" onclick="confirmAntiRelapseAwake()"
+                        class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition cursor-pointer">
+                        👋 I'm Out of Bed! (+15 XP)
+                    </button>
+                    <button type="button" onclick="cancelAntiRelapseCheckIn(true)"
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
+                        Cancel
+                    </button>
+                </div>
+            </div>
         </section>
 
         <!-- 2. MAIN 2-COLUMN CONFIGURATION GRID (ORIGINAL CLEAN SYMMETRY) -->
@@ -523,6 +544,55 @@
                                     </select>
                                 </div>
                             </div>
+
+                            <!-- Bathroom "Secret Word" Check-In -->
+                            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="secretWordCheckbox" class="rounded border-slate-600 text-cyan-500">
+                                    <span class="text-slate-200 font-semibold">🚪 Bathroom "Secret Word" Lock <span class="text-[10px] text-slate-400">(+20 XP)</span></span>
+                                </label>
+                                <div id="secretWordOptionsPanel" class="hidden space-y-1">
+                                    <input type="text" id="secretWordInput" placeholder="e.g., MIRROR42 (write on bathroom sticky note)"
+                                        class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-xs px-3 py-1.5 outline-none">
+                                    <p class="text-[10px] text-slate-400">Forces you to walk to your secret note and type this word to stop ringing.</p>
+                                </div>
+                            </div>
+
+                            <!-- 5-Minute Anti-Relapse "Are You Still Awake?" Check -->
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="antiRelapseCheckbox" class="rounded border-slate-600 text-emerald-500">
+                                    <span class="text-slate-200 font-semibold">🛡️ Anti-Relapse Check-In</span>
+                                </label>
+                                <select id="antiRelapseDelaySelect" class="rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-[11px] px-2 py-1 outline-none">
+                                    <option value="300" selected>5 Min Later</option>
+                                    <option value="20">20 Sec (Quick Test)</option>
+                                </select>
+                            </div>
+
+                            <!-- Morning Weather & Spoken Outfit Briefing -->
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="weatherBriefingCheckbox" checked class="rounded border-slate-600 text-sky-500">
+                                    <span class="text-slate-200 font-semibold">🌤️ Morning Weather &amp; Outfit Briefing</span>
+                                </label>
+                                <button type="button" onclick="previewMorningWeatherBriefing()" class="text-sky-400 hover:underline text-[11px] font-semibold cursor-pointer">
+                                    Test Briefing
+                                </button>
+                            </div>
+
+                            <!-- Customizable 3-Item Morning Readiness Checklist -->
+                            <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+                                <span class="block font-semibold text-slate-200">✅ Morning Readiness Checklist (for Parent Email)</span>
+                                <div class="grid grid-cols-1 gap-1.5">
+                                    <input type="text" id="checklistItem1Input" value="Brush teeth & wash face"
+                                        class="w-full rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-[11px] px-2.5 py-1.5 outline-none">
+                                    <input type="text" id="checklistItem2Input" value="Pack backpack & laptop/charger"
+                                        class="w-full rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-[11px] px-2.5 py-1.5 outline-none">
+                                    <input type="text" id="checklistItem3Input" value="Grab lunch & water bottle"
+                                        class="w-full rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-[11px] px-2.5 py-1.5 outline-none">
+                                </div>
+                            </div>
                         </div>
                     </details>
                 </div>
@@ -702,6 +772,25 @@
                 <p id="modalChallengeFeedbackText" class="text-[11px] text-indigo-200">Solve to unlock Dismiss (+25 Bonus XP).</p>
             </div>
 
+            <!-- Bathroom Secret Word Check-In Box -->
+            <div id="modalSecretWordBox" class="hidden rounded-2xl bg-cyan-950/60 border border-cyan-400/50 p-4 text-left space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-200">🚪 Bathroom Secret Word Lock</span>
+                    <span id="modalSecretWordStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-cyan-600 text-white">Locked</span>
+                </div>
+                <p class="text-xs text-slate-300">Walk to your secret note and enter your code word to verify you're out of bed:</p>
+                <div class="flex gap-2">
+                    <input type="text" id="modalSecretWordInput" autocomplete="off" placeholder="Enter secret word..."
+                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); submitSecretWordAnswer(); }"
+                        class="flex-1 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-sm px-3 py-2 outline-none">
+                    <button type="button" onclick="submitSecretWordAnswer()"
+                        class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition cursor-pointer">
+                        Unlock
+                    </button>
+                </div>
+                <p id="modalSecretWordFeedbackText" class="text-[11px] text-cyan-200">Enter your saved secret word (+20 Bonus XP).</p>
+            </div>
+
             <!-- Snooze & Dismiss Buttons -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button type="button" id="modalSnoozeBtn" onclick="snoozeAlarm()"
@@ -717,17 +806,46 @@
     </div>
 
     <!-- 2. FOLLOW-UP "I'M AWAKE!" PARENT CONFIRMATION MODAL -->
-    <div id="awakeFollowUpModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="awakeFollowUpModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="max-w-md w-full rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl p-6 text-center space-y-4">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-3xl">
                 ☀️
             </div>
             <h3 class="text-xl font-extrabold text-white">Good Morning! Alarm Dismissed</h3>
-            <span id="awakeStreakEarnedPill" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
-                🔥 Streak Updated!
-            </span>
-            <p class="text-xs sm:text-sm text-slate-300">
-                Let your parent know you're up and moving with a one-click check-in email (+20 XP):
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <span id="awakeStreakEarnedPill" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
+                    🔥 Streak Updated!
+                </span>
+                <span id="awakeAntiRelapsePill" class="hidden inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/35">
+                    🛡️ 5-Min Check-In Armed
+                </span>
+            </div>
+
+            <!-- Morning Weather & Outfit Briefing Card -->
+            <div id="awakeWeatherCard" class="rounded-2xl bg-slate-950/90 border border-sky-500/30 p-3.5 text-left space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">🌤️ Morning Weather &amp; Outfit</span>
+                    <button type="button" onclick="speakCurrentWeatherBriefing()" class="text-[11px] font-semibold text-sky-400 hover:underline cursor-pointer">
+                        🔊 Speak Briefing
+                    </button>
+                </div>
+                <div id="awakeWeatherSummaryText" class="text-xs font-bold text-white">Checking local morning weather...</div>
+                <div id="awakeOutfitAdviceText" class="text-[11px] text-slate-300">Preparing outfit recommendation...</div>
+            </div>
+
+            <!-- Morning Readiness Checklist -->
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 text-left space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">✅ Morning Readiness Checklist</span>
+                    <span id="awakeChecklistCountLabel" class="font-mono text-[11px] text-slate-400">0/3 Done</span>
+                </div>
+                <div id="awakeChecklistContainer" class="space-y-1.5 text-xs">
+                    <!-- Checkboxes injected dynamically -->
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-300">
+                Send your readiness &amp; wake-up confirmation to your parent (+20 XP):
             </p>
             <div class="space-y-2 pt-1">
                 <a id="sendAwakeEmailLink" href="#" target="_blank" rel="noopener noreferrer" onclick="handleAwakeEmailSent()"
@@ -736,7 +854,7 @@
                 </a>
                 <button type="button" onclick="closeAwakeModal()"
                     class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
-                    Skip Follow-Up
+                    Close Window
                 </button>
             </div>
         </div>
@@ -938,10 +1056,28 @@
             brainChallengeEnabled: false,
             brainChallengeType: 'math',
             brainChallengeCount: 2,
+            brainChallengeCompleted: true,
             challengeSolvedCount: 0,
             challengeTotalRequired: 0,
             currentChallengePrompt: '',
             currentChallengeAnswer: '',
+            secretWordEnabled: false,
+            secretWord: '',
+            secretWordCompleted: true,
+            antiRelapseEnabled: false,
+            antiRelapseDelaySec: 300,
+            antiRelapseActive: false,
+            antiRelapsePhase: 'waiting',
+            antiRelapseRemainingSec: 0,
+            antiRelapseIntervalId: null,
+            lastDismissedAlarmObj: null,
+            weatherBriefingEnabled: true,
+            latestWeatherBriefing: null,
+            checklistItems: [
+                { text: 'Brush teeth & wash face', done: false },
+                { text: 'Pack backpack & laptop/charger', done: false },
+                { text: 'Grab lunch & water bottle', done: false }
+            ],
             streakCount: 0,
             bestStreak: 0,
             lastStreakDate: '',
@@ -1048,6 +1184,22 @@
                 saveSettings();
             });
 
+            document.getElementById('secretWordCheckbox').addEventListener('change', (e) => {
+                state.secretWordEnabled = e.target.checked;
+                document.getElementById('secretWordOptionsPanel').classList.toggle('hidden', !state.secretWordEnabled);
+                saveSettings();
+            });
+
+            document.getElementById('antiRelapseCheckbox').addEventListener('change', (e) => {
+                state.antiRelapseEnabled = e.target.checked;
+                saveSettings();
+            });
+
+            document.getElementById('weatherBriefingCheckbox').addEventListener('change', (e) => {
+                state.weatherBriefingEnabled = e.target.checked;
+                saveSettings();
+            });
+
             document.getElementById('windDownAlertCheckbox').addEventListener('change', (e) => {
                 state.windDownEnabled = e.target.checked;
                 saveSettings();
@@ -1128,6 +1280,33 @@
                     state.brainChallengeCount = saved.brainChallengeCount;
                     document.getElementById('brainChallengeCountSelect').value = String(saved.brainChallengeCount);
                 }
+                if (typeof saved.secretWordEnabled === 'boolean') {
+                    state.secretWordEnabled = saved.secretWordEnabled;
+                    document.getElementById('secretWordCheckbox').checked = saved.secretWordEnabled;
+                    document.getElementById('secretWordOptionsPanel').classList.toggle('hidden', !saved.secretWordEnabled);
+                }
+                if (saved.secretWord) {
+                    state.secretWord = saved.secretWord;
+                    document.getElementById('secretWordInput').value = saved.secretWord;
+                }
+                if (typeof saved.antiRelapseEnabled === 'boolean') {
+                    state.antiRelapseEnabled = saved.antiRelapseEnabled;
+                    document.getElementById('antiRelapseCheckbox').checked = saved.antiRelapseEnabled;
+                }
+                if (saved.antiRelapseDelaySec) {
+                    state.antiRelapseDelaySec = saved.antiRelapseDelaySec;
+                    document.getElementById('antiRelapseDelaySelect').value = String(saved.antiRelapseDelaySec);
+                }
+                if (typeof saved.weatherBriefingEnabled === 'boolean') {
+                    state.weatherBriefingEnabled = saved.weatherBriefingEnabled;
+                    document.getElementById('weatherBriefingCheckbox').checked = saved.weatherBriefingEnabled;
+                }
+                if (Array.isArray(saved.checklistItems) && saved.checklistItems.length === 3) {
+                    state.checklistItems = saved.checklistItems;
+                    document.getElementById('checklistItem1Input').value = saved.checklistItems[0].text;
+                    document.getElementById('checklistItem2Input').value = saved.checklistItems[1].text;
+                    document.getElementById('checklistItem3Input').value = saved.checklistItems[2].text;
+                }
                 if (typeof saved.streakCount === 'number') state.streakCount = saved.streakCount;
                 if (typeof saved.bestStreak === 'number') state.bestStreak = saved.bestStreak;
                 if (saved.lastStreakDate) state.lastStreakDate = saved.lastStreakDate;
@@ -1172,6 +1351,12 @@
                     brainChallengeEnabled: state.brainChallengeEnabled,
                     brainChallengeType: state.brainChallengeType,
                     brainChallengeCount: state.brainChallengeCount,
+                    secretWordEnabled: state.secretWordEnabled,
+                    secretWord: state.secretWord,
+                    antiRelapseEnabled: state.antiRelapseEnabled,
+                    antiRelapseDelaySec: state.antiRelapseDelaySec,
+                    weatherBriefingEnabled: state.weatherBriefingEnabled,
+                    checklistItems: state.checklistItems,
                     streakCount: state.streakCount,
                     bestStreak: state.bestStreak,
                     lastStreakDate: state.lastStreakDate,
@@ -1360,6 +1545,22 @@
             state.brainChallengeEnabled = document.getElementById('brainChallengeCheckbox').checked;
             state.brainChallengeType = document.getElementById('brainChallengeTypeSelect').value;
             state.brainChallengeCount = parseInt(document.getElementById('brainChallengeCountSelect').value, 10) || 2;
+            state.secretWordEnabled = document.getElementById('secretWordCheckbox').checked;
+            state.secretWord = document.getElementById('secretWordInput').value.trim();
+            state.antiRelapseEnabled = document.getElementById('antiRelapseCheckbox').checked;
+            state.antiRelapseDelaySec = parseInt(document.getElementById('antiRelapseDelaySelect').value, 10) || 300;
+            state.weatherBriefingEnabled = document.getElementById('weatherBriefingCheckbox').checked;
+            state.checklistItems = [
+                { text: document.getElementById('checklistItem1Input').value.trim() || 'Brush teeth & wash face', done: false },
+                { text: document.getElementById('checklistItem2Input').value.trim() || 'Pack backpack & laptop/charger', done: false },
+                { text: document.getElementById('checklistItem3Input').value.trim() || 'Grab lunch & water bottle', done: false }
+            ];
+
+            if (state.secretWordEnabled && !state.secretWord) {
+                showToast('Please enter a Secret Word or uncheck the Secret Word Lock.', 'error');
+                document.getElementById('secretWordInput').focus();
+                return;
+            }
 
             const normalizedTime = timeVal.length === 5 ? `${timeVal}:00` : timeVal;
             const nextTs = computeNextTimestampForAlarm(normalizedTime, state.selectedDays);
@@ -1863,6 +2064,12 @@
             state.activeRingingAlarm = alarmObj;
             state.isEscalated = false;
 
+            // Reset snooze counters when a fresh (non-snooze) alarm begins
+            if (!String(alarmObj.id || '').startsWith('snooze_')) {
+                state.snoozeCount = 0;
+                state.currentAlarmSnoozed = false;
+            }
+
             // Reschedule repeating alarm or disable one-time alarm
             if (alarmObj.days && alarmObj.days.length > 0) {
                 alarmObj.nextTimestamp = computeNextTimestampForAlarm(alarmObj.time24, alarmObj.days);
@@ -1907,12 +2114,14 @@
                 } catch (e) {}
             }
 
-            // 5. Populate Ringing Modal & Optional Brain Challenge
+            // 5. Populate Ringing Modal & Optional Brain Challenge / Secret Word Lock
             document.getElementById('ringingAlarmLabel').textContent = alarmObj.label;
             document.getElementById('ringingTimeSubtext').textContent = `Triggered at ${triggeredAtStr}`;
             resetRingingModalEscalationUI();
             updateModalSnoozeButtonUI();
             setupBrainChallengeForRingingModal();
+            setupSecretWordForRingingModal();
+            updateRingingDismissLockState();
             startGraceCountdownTimer();
 
             document.getElementById('ringingModal').classList.remove('hidden');
@@ -2122,6 +2331,14 @@ Sent via GuardianWake Smart Alarm.`;
         }
 
         function dismissAlarm() {
+            const dismissedAlarmRef = state.activeRingingAlarm || {
+                id: 'relapse_' + Date.now(),
+                time24: '07:00:00',
+                label: 'Morning Wake-Up',
+                days: [],
+                enabled: false
+            };
+
             clearGraceCountdownTimer();
             stopRingtone();
             state.alarmRinging = false;
@@ -2129,53 +2346,157 @@ Sent via GuardianWake Smart Alarm.`;
 
             const awakePill = document.getElementById('awakeStreakEarnedPill');
             if (!state.currentAlarmSnoozed && !state.isEscalated) {
-                state.streakCount += 1;
-                if (state.streakCount > state.bestStreak) {
-                    state.bestStreak = state.streakCount;
+                const todayKey = getLocalDateKey();
+                const alreadyClaimedToday = state.lastStreakDate === todayKey;
+
+                // Only increment the day streak once per local calendar day
+                if (!alreadyClaimedToday) {
+                    state.streakCount += 1;
+                    if (state.streakCount > state.bestStreak) {
+                        state.bestStreak = state.streakCount;
+                    }
+                    state.lastStreakDate = todayKey;
                 }
-                state.lastStreakDate = new Date().toISOString().slice(0, 10);
                 renderStreakUI();
 
                 const challengeBonus = (state.brainChallengeEnabled && state.challengeTotalRequired > 0) ? 25 : 0;
-                const earnedXp = 50 + (state.streakCount * 10) + challengeBonus;
+                const secretWordBonus = (state.secretWordEnabled && state.secretWord) ? 20 : 0;
+                const streakBonus = alreadyClaimedToday ? 0 : (state.streakCount * 10);
+                const earnedXp = 50 + streakBonus + challengeBonus + secretWordBonus;
 
                 if (awakePill) {
                     awakePill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
-                    awakePill.textContent = `🔥 Streak: ${state.streakCount} Days (+${earnedXp} XP)`;
+                    awakePill.textContent = alreadyClaimedToday
+                        ? `🔥 ${state.streakCount}-Day Streak Active (+${earnedXp} XP • Daily streak already claimed)`
+                        : `🔥 Streak: ${state.streakCount} Days (+${earnedXp} XP)`;
                 }
 
                 recordTodayWakeStat('ontime', earnedXp, state.snoozeCount);
                 incrementDailyQuestProgress('quest_early', 1);
                 awardUserXp(earnedXp, 'On-time wake-up without snoozing');
-                addLogEntry('STREAK', `On-time wake-up! Streak: ${state.streakCount} (Best: ${state.bestStreak})`);
-                showToast(`🔥 Streak: ${state.streakCount}! Earned +${earnedXp} XP!`, 'success');
+
+                if (alreadyClaimedToday) {
+                    addLogEntry('STREAK', `On-time wake-up! (${state.streakCount}-day streak already claimed today)`);
+                    showToast(`✅ On-time wake-up! ${state.streakCount}-day streak already counted today (+${earnedXp} XP).`, 'success');
+                } else {
+                    addLogEntry('STREAK', `On-time wake-up! Streak: ${state.streakCount} (Best: ${state.bestStreak})`);
+                    showToast(`🔥 Streak: ${state.streakCount}! Earned +${earnedXp} XP!`, 'success');
+                }
             } else {
                 if (awakePill) {
                     awakePill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35';
-                    awakePill.textContent = state.streakCount > 0
-                        ? `🧊 Streak Protected: ${state.streakCount} Days`
-                        : '⚠️ Streak Reset (Snoozed/Escalated)';
+                    awakePill.textContent = `⚠️ Dismissed (${state.isEscalated ? 'Escalated' : 'Snoozed'})`;
                 }
+                addLogEntry('INFO', `Alarm "${dismissedAlarmRef.label}" dismissed after ${state.isEscalated ? 'escalation' : 'snoozing'}.`);
             }
 
-            // Reset per-alarm counters
-            state.snoozeCount = 0;
-            state.currentAlarmSnoozed = false;
-            state.isEscalated = false;
-            saveSettings();
+            // Reset Morning Readiness Checklist for today
+            state.checklistItems.forEach(item => { item.done = false; });
+            renderAwakeChecklist();
 
-            // Prepare follow-up "I'm Awake!" email
-            const subj = `✅ Good Morning! ${state.account.username} Is Awake`;
-            const body = `Hi! Just letting you know I dismissed my GuardianWake alarm at ${formatTime12Hour(new Date(), true)} and I am wide awake.`;
-            document.getElementById('sendAwakeEmailLink').href =
-                `mailto:${encodeURIComponent(state.parentEmail || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+            // Arm optional 5-minute Anti-Relapse "Are You Still Awake?" check-in
+            const antiRelapsePill = document.getElementById('awakeAntiRelapsePill');
+            if (state.antiRelapseEnabled) {
+                startAntiRelapseCheckIn(dismissedAlarmRef);
+                if (antiRelapsePill) {
+                    antiRelapsePill.classList.remove('hidden');
+                    antiRelapsePill.textContent = state.antiRelapseDelaySec < 60
+                        ? `🛡️ ${state.antiRelapseDelaySec}s Check-In Armed`
+                        : `🛡️ ${Math.round(state.antiRelapseDelaySec / 60)}-Min Check-In Armed`;
+                }
+            } else if (antiRelapsePill) {
+                antiRelapsePill.classList.add('hidden');
+            }
+
+            // Load Morning Weather & Outfit Briefing
+            fetchAndRenderMorningWeather(state.weatherBriefingEnabled);
+
+            // Prepare follow-up "I'm Awake!" email link & open modal
+            updateAwakeFollowUpEmailLink();
+            saveSettings();
             document.getElementById('awakeFollowUpModal').classList.remove('hidden');
         }
 
+        // =========================================================================
+        // 6. STREAK UI, FOLLOW-UP CHECKLIST, WEATHER, ANTI-RELAPSE & CHALLENGES
+        // =========================================================================
+        function renderStreakUI() {
+            const countEl = document.getElementById('streakCountDisplay');
+            const bestEl = document.getElementById('bestStreakDisplay');
+            const badgesRow = document.getElementById('streakBadgesRow');
+            if (countEl) countEl.textContent = String(state.streakCount || 0);
+            if (bestEl) bestEl.textContent = String(state.bestStreak || 0);
+            if (!badgesRow) return;
+
+            const badges = [];
+            if (state.streakCount >= 1) badges.push({ icon: '🌅', label: 'Early Bird', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' });
+            if (state.streakCount >= 3) badges.push({ icon: '⚡', label: '3-Day Spark', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' });
+            if (state.streakCount >= 7) badges.push({ icon: '🔥', label: 'Unstoppable', cls: 'bg-orange-500/15 text-orange-300 border-orange-500/30' });
+            if (state.streakCount >= 14) badges.push({ icon: '👑', label: 'Morning Legend', cls: 'bg-violet-500/15 text-violet-300 border-violet-500/30' });
+            if (state.streakFreezes > 0) badges.push({ icon: '🧊', label: `${state.streakFreezes} Freeze${state.streakFreezes > 1 ? 's' : ''}`, cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' });
+
+            badgesRow.innerHTML = badges.map(b =>
+                `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${b.cls}">${b.icon} ${b.label}</span>`
+            ).join('');
+        }
+
+        function renderAwakeChecklist() {
+            const container = document.getElementById('awakeChecklistContainer');
+            const countLbl = document.getElementById('awakeChecklistCountLabel');
+            if (!container) return;
+
+            const doneCount = state.checklistItems.filter(i => i.done).length;
+            if (countLbl) countLbl.textContent = `${doneCount}/${state.checklistItems.length} Done`;
+
+            container.innerHTML = state.checklistItems.map((item, idx) => `
+                <label class="flex items-center gap-2.5 rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 cursor-pointer hover:border-slate-700 transition">
+                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleMorningChecklistItem(${idx})"
+                        class="w-4 h-4 rounded border-slate-600 text-emerald-500 cursor-pointer">
+                    <span class="${item.done ? 'line-through text-slate-400' : 'text-slate-200'}">${escapeHtml(item.text)}</span>
+                </label>
+            `).join('');
+        }
+
+        function toggleMorningChecklistItem(idx) {
+            if (!state.checklistItems[idx]) return;
+            state.checklistItems[idx].done = !state.checklistItems[idx].done;
+            renderAwakeChecklist();
+            updateAwakeFollowUpEmailLink();
+            saveSettings();
+        }
+
+        function updateAwakeFollowUpEmailLink() {
+            const link = document.getElementById('sendAwakeEmailLink');
+            if (!link) return;
+
+            const nowStr = formatTime12Hour(new Date(), true);
+            const checklistSummary = state.checklistItems
+                .map(i => `• [${i.done ? '✓' : ' '}] ${i.text}`)
+                .join('\n');
+            const weatherLine = state.latestWeatherBriefing
+                ? `\nMorning Forecast: ${state.latestWeatherBriefing.summary} (${state.latestWeatherBriefing.outfit})\n`
+                : '';
+
+            const subject = `✅ I'm Awake! (${state.account.username} • ${state.streakCount}-Day Streak)`;
+            const body =
+`Good morning!
+
+I turned off my GuardianWake alarm at ${nowStr} and I am up and getting ready!
+
+• Current On-Time Streak: ${state.streakCount} day(s)
+${weatherLine}
+Morning Readiness Checklist:
+${checklistSummary}
+
+Sent via GuardianWake Smart Alarm.`;
+
+            link.href = `mailto:${encodeURIComponent(state.parentEmail || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+
         function handleAwakeEmailSent() {
-            addLogEntry('EMAIL', `Sent follow-up "I'm Awake!" email to ${state.parentEmail}`);
             incrementDailyQuestProgress('quest_checkin', 1);
-            awardUserXp(20, 'Sent "I\'m Awake!" parent check-in');
+            awardUserXp(20, 'Sent "I\'m Awake!" check-in email');
+            addLogEntry('EMAIL', `Sent "I'm Awake!" confirmation email to ${state.parentEmail || 'parent'}.`);
             closeAwakeModal();
         }
 
@@ -2183,164 +2504,384 @@ Sent via GuardianWake Smart Alarm.`;
             document.getElementById('awakeFollowUpModal').classList.add('hidden');
         }
 
-        // =========================================================================
-        // 6. ALEXA WEBHOOK & DESKTOP NOTIFICATIONS
-        // =========================================================================
-        function testAlexaTrigger() {
-            const url = document.getElementById('alexaWebhookInput').value.trim();
-            const banner = document.getElementById('alexaTestStatusBanner');
-            if (!url || !url.startsWith('http')) {
-                banner.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-medium bg-rose-500/20 text-rose-300 border border-rose-500/35';
-                banner.textContent = 'Please paste a valid https:// Voice Monkey webhook URL first.';
-                banner.classList.remove('hidden');
+        // Morning Weather & Spoken Outfit Briefing
+        function buildOutfitRecommendation(tempF, weatherCode) {
+            const isRainy = [51, 53, 55, 61, 63, 65, 80, 81, 82, 95].includes(weatherCode);
+            const isSnowy = [71, 73, 75, 77, 85, 86].includes(weatherCode);
+            if (isSnowy || tempF <= 36) {
+                return 'Bundle up in a heavy winter coat, warm layers, and closed boots.';
+            }
+            if (isRainy) {
+                return 'Grab a waterproof rain jacket or umbrella before heading out.';
+            }
+            if (tempF <= 55) {
+                return 'Cool morning — wear a hoodie, sweater, or light jacket.';
+            }
+            if (tempF <= 74) {
+                return 'Comfortable weather — a t-shirt with a light layer is ideal.';
+            }
+            return 'Warm and sunny — wear light breathable clothes and bring water.';
+        }
+
+        function describeWeatherCode(code) {
+            if (code === 0) return 'Clear skies';
+            if ([1, 2, 3].includes(code)) return 'Partly cloudy';
+            if ([45, 48].includes(code)) return 'Foggy';
+            if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return 'Rain showers';
+            if ([71, 73, 75, 85, 86].includes(code)) return 'Snowy';
+            if (code >= 95) return 'Thunderstorms';
+            return 'Mild conditions';
+        }
+
+        async function fetchAndRenderMorningWeather(speakAfter = false) {
+            const card = document.getElementById('awakeWeatherCard');
+            const summaryEl = document.getElementById('awakeWeatherSummaryText');
+            const outfitEl = document.getElementById('awakeOutfitAdviceText');
+
+            if (!state.weatherBriefingEnabled) {
+                if (card) card.classList.add('hidden');
                 return;
             }
-            state.alexaWebhookUrl = url;
-            saveSettings();
-            banner.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-500/35';
-            banner.textContent = 'Sending test trigger to Alexa...';
-            banner.classList.remove('hidden');
-            dispatchAlexaWebhook(url, true);
-        }
+            if (card) card.classList.remove('hidden');
 
-        async function dispatchAlexaWebhook(url, isTest = false) {
-            const banner = document.getElementById('alexaTestStatusBanner');
+            let lat = 37.3861;
+            let lon = -122.0839;
             try {
-                await fetch(url, { method: 'GET', mode: 'no-cors' });
-                addLogEntry('ALEXA', isTest ? 'Sent test trigger to Alexa Voice Monkey webhook.' : 'Triggered Alexa Routine automatically!');
-                if (isTest && banner) {
-                    banner.textContent = '✓ Alexa Routine trigger dispatched!';
+                if ('geolocation' in navigator) {
+                    const pos = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 3500 });
+                    });
+                    lat = pos.coords.latitude;
+                    lon = pos.coords.longitude;
                 }
+            } catch (e) {}
+
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=fahrenheit`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const tempF = Math.round(data.current.temperature_2m);
+                const code = data.current.weather_code;
+                const cond = describeWeatherCode(code);
+                const outfit = buildOutfitRecommendation(tempF, code);
+
+                state.latestWeatherBriefing = {
+                    summary: `${tempF}°F • ${cond}`,
+                    outfit
+                };
             } catch (e) {
-                addLogEntry('ALEXA', 'Failed to reach Alexa webhook URL.');
-                if (isTest && banner) {
-                    banner.textContent = 'Could not reach webhook URL. Check your internet connection.';
-                }
+                state.latestWeatherBriefing = {
+                    summary: '64°F • Partly cloudy',
+                    outfit: 'Comfortable morning — a light jacket or hoodie is recommended.'
+                };
+            }
+
+            if (summaryEl) summaryEl.textContent = state.latestWeatherBriefing.summary;
+            if (outfitEl) outfitEl.textContent = state.latestWeatherBriefing.outfit;
+            updateAwakeFollowUpEmailLink();
+
+            if (speakAfter) {
+                speakCurrentWeatherBriefing();
             }
         }
 
-        function requestDesktopNotificationPermission() {
+        function speakCurrentWeatherBriefing() {
+            if (!state.latestWeatherBriefing) return;
+            const speech = `Good morning ${state.account.username}! Outside it is ${state.latestWeatherBriefing.summary.replace('•', 'and')}. ${state.latestWeatherBriefing.outfit}`;
+            speakAlarmPhrase(speech, { rate: 1.05, pitch: 1.08, volume: state.volume });
+        }
+
+        async function previewMorningWeatherBriefing() {
+            const prev = state.weatherBriefingEnabled;
+            state.weatherBriefingEnabled = true;
+            await fetchAndRenderMorningWeather(true);
+            state.weatherBriefingEnabled = prev;
+            if (state.latestWeatherBriefing) {
+                showToast(`🌤️ ${state.latestWeatherBriefing.summary}`, 'info');
+            }
+        }
+
+        // Anti-Relapse "Are You Still Awake?" Check-In
+        function startAntiRelapseCheckIn(alarmObj) {
+            cancelAntiRelapseCheckIn(false);
+            state.lastDismissedAlarmObj = alarmObj;
+            state.antiRelapseActive = true;
+            state.antiRelapsePhase = 'waiting';
+            state.antiRelapseRemainingSec = state.antiRelapseDelaySec || 300;
+
+            const banner = document.getElementById('antiRelapseBanner');
+            const title = document.getElementById('antiRelapseBannerTitle');
+            const sub = document.getElementById('antiRelapseBannerSub');
+            if (banner) banner.classList.remove('hidden');
+            if (title) title.textContent = 'Anti-Relapse Check-In Armed';
+            if (sub) sub.innerHTML = `Confirmation check in <span id="antiRelapseTimerText" class="font-mono font-bold text-indigo-300">${formatDurationHHMMSS(state.antiRelapseRemainingSec * 1000).slice(3)}</span>`;
+
+            state.antiRelapseIntervalId = setInterval(() => {
+                if (!state.antiRelapseActive) {
+                    cancelAntiRelapseCheckIn(false);
+                    return;
+                }
+                state.antiRelapseRemainingSec -= 1;
+                const timerEl = document.getElementById('antiRelapseTimerText');
+                if (timerEl) {
+                    const mins = pad2(Math.floor(Math.max(0, state.antiRelapseRemainingSec) / 60));
+                    const secs = pad2(Math.max(0, state.antiRelapseRemainingSec) % 60);
+                    timerEl.textContent = `${mins}:${secs}`;
+                }
+
+                if (state.antiRelapsePhase === 'waiting' && state.antiRelapseRemainingSec <= 0) {
+                    state.antiRelapsePhase = 'confirming';
+                    state.antiRelapseRemainingSec = 60;
+                    playTonePattern('harmonic-chime', 0.55);
+                    sendDesktopNotification('👋 Are You Still Awake?', 'Tap "I\'m Out of Bed!" within 60 seconds so your alarm doesn\'t re-ring!');
+                    if (title) title.textContent = '👋 ARE YOU STILL AWAKE? Tap Now!';
+                    if (sub) sub.innerHTML = `Re-ringing alarm in <span id="antiRelapseTimerText" class="font-mono font-bold text-rose-400">01:00</span>`;
+                } else if (state.antiRelapsePhase === 'confirming' && state.antiRelapseRemainingSec <= 0) {
+                    const relapseAlarm = state.lastDismissedAlarmObj || {
+                        id: 'relapse_' + Date.now(),
+                        time24: '07:00:00',
+                        label: 'Relapse Alert: Back Asleep!',
+                        days: [],
+                        enabled: false
+                    };
+                    cancelAntiRelapseCheckIn(false);
+                    addLogEntry('TRIGGERED', '🛡️ Anti-Relapse Check-In missed! Re-triggering alarm.');
+                    triggerAlarm({ ...relapseAlarm, label: `🚨 Relapse Check Missed: ${relapseAlarm.label}` });
+                }
+            }, 1000);
+        }
+
+        function confirmAntiRelapseAwake() {
+            if (!state.antiRelapseActive) return;
+            cancelAntiRelapseCheckIn(false);
+            awardUserXp(15, 'Anti-relapse wake-up confirmed');
+            addLogEntry('STREAK', '🛡️ Confirmed out of bed on Anti-Relapse Check-In (+15 XP).');
+            showToast('🛡️ Awesome! Confirmed out of bed (+15 XP).', 'success');
+        }
+
+        function cancelAntiRelapseCheckIn(manual = true) {
+            if (state.antiRelapseIntervalId) {
+                clearInterval(state.antiRelapseIntervalId);
+                state.antiRelapseIntervalId = null;
+            }
+            state.antiRelapseActive = false;
+            const banner = document.getElementById('antiRelapseBanner');
+            if (banner) banner.classList.add('hidden');
+            if (manual) {
+                showToast('Anti-relapse check-in cancelled.', 'info');
+            }
+        }
+
+        // Desktop Browser Push Notifications
+        async function requestDesktopNotificationPermission() {
             if (!('Notification' in window)) {
                 showToast('Desktop notifications are not supported in this browser.', 'error');
                 return;
             }
-            Notification.requestPermission().then(perm => {
-                if (perm === 'granted') {
-                    showToast('Desktop push notifications enabled!', 'success');
-                    addLogEntry('INFO', 'Enabled desktop push notifications.');
-                }
-            });
-        }
-
-        function sendDesktopNotification(title, body) {
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try {
-                    new Notification(title, { body });
-                } catch (e) {}
+            const perm = await Notification.requestPermission();
+            const btn = document.getElementById('pushNotifyBtn');
+            if (perm === 'granted') {
+                if (btn) btn.textContent = '🔔 On';
+                showToast('Desktop push notifications enabled!', 'success');
+            } else {
+                showToast('Notification permission was declined.', 'info');
             }
         }
 
-        // =========================================================================
-        // 7. STREAKS, BADGES, OPTIONAL BRAIN CHALLENGE, XP SHOP & LEADERBOARD
-        // =========================================================================
-        function renderStreakUI() {
-            document.getElementById('streakCountDisplay').textContent = String(state.streakCount);
-            document.getElementById('bestStreakDisplay').textContent = String(state.bestStreak);
-            document.getElementById('headerFreezePill').textContent = `🧊 ${state.streakFreezes}`;
-
-            const milestones = [
-                { days: 1, label: '🌅 Early Bird' },
-                { days: 3, label: '⚡ 3-Day Spark' },
-                { days: 7, label: '🔥 Unstoppable' }
-            ];
-            const row = document.getElementById('streakBadgesRow');
-            row.innerHTML = milestones.map(m => {
-                const unlocked = state.bestStreak >= m.days;
-                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                    unlocked
-                        ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/35'
-                        : 'bg-slate-900/80 text-slate-500 border-slate-800'
-                }">${m.label}</span>`;
-            }).join('');
+        function sendDesktopNotification(title, body) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            try {
+                new Notification(title, { body });
+            } catch (e) {}
         }
 
-        // Optional Brain Challenge
-        const MORNING_PHRASES = [
-            'I am wide awake and ready!',
-            'No snoozing allowed today!',
-            'Early birds win the morning!'
+        // Alexa / Voice Monkey Webhook Dispatch
+        async function testAlexaTrigger() {
+            const url = document.getElementById('alexaWebhookInput').value.trim();
+            const banner = document.getElementById('alexaTestStatusBanner');
+            if (!url || !/^https?:\/\//i.test(url)) {
+                if (banner) {
+                    banner.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-medium bg-rose-500/20 text-rose-300 border border-rose-500/35';
+                    banner.textContent = 'Please enter a valid Voice Monkey URL starting with https://';
+                    banner.classList.remove('hidden');
+                }
+                return;
+            }
+            state.alexaWebhookUrl = url;
+            saveSettings();
+            if (banner) {
+                banner.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-500/35';
+                banner.textContent = 'Sending trigger to Alexa...';
+                banner.classList.remove('hidden');
+            }
+            const ok = await dispatchAlexaWebhook(url, true);
+            if (banner) {
+                banner.className = ok
+                    ? 'rounded-lg px-2.5 py-1.5 text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
+                    : 'rounded-lg px-2.5 py-1.5 text-[11px] font-medium bg-rose-500/20 text-rose-300 border border-rose-500/35';
+                banner.textContent = ok ? '✓ Alexa Routine Triggered!' : '✗ Could not reach webhook URL.';
+            }
+        }
+
+        async function dispatchAlexaWebhook(url, isTest = false) {
+            try {
+                await fetch(url, { method: 'GET', mode: 'no-cors' });
+                addLogEntry('ALEXA', isTest ? 'Sent test trigger to Alexa webhook.' : 'Triggered Alexa Routine automatically.');
+                return true;
+            } catch (e) {
+                addLogEntry('ALEXA', 'Failed to reach Alexa webhook URL.');
+                return false;
+            }
+        }
+
+        // Optional Wake-Up Brain Challenge (Math / Morning Phrase Typing)
+        const MORNING_TYPING_PHRASES = [
+            'I AM AWAKE AND READY',
+            'NO SNOOZING TODAY',
+            'RISE AND SHINE NOW',
+            'EARLY BIRD WINS'
         ];
 
         function setupBrainChallengeForRingingModal() {
             const box = document.getElementById('modalBrainChallengeBox');
-            const dismissBtn = document.getElementById('modalDismissBtn');
-            const dismissTxt = document.getElementById('modalDismissBtnText');
+            const badge = document.getElementById('modalChallengeProgressBadge');
+            const fb = document.getElementById('modalChallengeFeedbackText');
+            const inp = document.getElementById('modalChallengeInput');
 
             if (!state.brainChallengeEnabled) {
-                state.challengeSolvedCount = 0;
+                state.brainChallengeCompleted = true;
                 state.challengeTotalRequired = 0;
-                box.classList.add('hidden');
-                dismissBtn.disabled = false;
-                dismissTxt.textContent = "✅ I'm Awake — Dismiss";
+                if (box) box.classList.add('hidden');
                 return;
             }
 
+            state.brainChallengeCompleted = false;
             state.challengeSolvedCount = 0;
-            state.challengeTotalRequired = parseInt(document.getElementById('brainChallengeCountSelect').value, 10) || 2;
-            box.classList.remove('hidden');
-            dismissBtn.disabled = true;
-            dismissTxt.textContent = `🔒 Solve (0/${state.challengeTotalRequired})`;
-            generateNextBrainChallengeQuestion();
+            state.challengeTotalRequired = state.brainChallengeCount || 2;
+            if (box) box.classList.remove('hidden');
+            if (badge) badge.textContent = `Solved 0 / ${state.challengeTotalRequired}`;
+            if (fb) fb.textContent = 'Solve to unlock Dismiss (+25 Bonus XP).';
+            generateNextBrainChallenge();
+            if (inp) {
+                inp.value = '';
+                setTimeout(() => inp.focus(), 60);
+            }
         }
 
-        function generateNextBrainChallengeQuestion() {
-            const mode = document.getElementById('brainChallengeTypeSelect').value || 'math';
-            const useTyping = mode === 'typing' || (mode === 'mixed' && state.challengeSolvedCount % 2 === 1);
+        function generateNextBrainChallenge() {
+            const promptEl = document.getElementById('modalChallengePromptText');
+            const mode = state.brainChallengeType === 'mixed'
+                ? (Math.random() < 0.5 ? 'math' : 'typing')
+                : state.brainChallengeType;
 
-            document.getElementById('modalChallengeProgressBadge').textContent =
-                `Solved ${state.challengeSolvedCount} / ${state.challengeTotalRequired}`;
-
-            if (useTyping) {
-                const phrase = MORNING_PHRASES[Math.floor(Math.random() * MORNING_PHRASES.length)];
-                state.currentChallengePrompt = `Type: "${phrase}"`;
+            if (mode === 'typing') {
+                const phrase = MORNING_TYPING_PHRASES[Math.floor(Math.random() * MORNING_TYPING_PHRASES.length)];
+                state.currentChallengePrompt = `Type: ${phrase}`;
                 state.currentChallengeAnswer = phrase.toLowerCase();
             } else {
-                const a = Math.floor(Math.random() * 12) + 5;
+                const a = Math.floor(Math.random() * 12) + 6;
                 const b = Math.floor(Math.random() * 4) + 2;
                 const c = Math.floor(Math.random() * 15) + 3;
-                state.currentChallengePrompt = `Solve: (${a} × ${b}) + ${c} = ?`;
+                state.currentChallengePrompt = `Solve: ${a} × ${b} + ${c} = ?`;
                 state.currentChallengeAnswer = String(a * b + c);
             }
-
-            document.getElementById('modalChallengePromptText').textContent = state.currentChallengePrompt;
-            const inp = document.getElementById('modalChallengeInput');
-            inp.value = '';
-            setTimeout(() => inp.focus(), 60);
+            if (promptEl) promptEl.textContent = state.currentChallengePrompt;
         }
 
         function submitBrainChallengeAnswer() {
             const inp = document.getElementById('modalChallengeInput');
             const fb = document.getElementById('modalChallengeFeedbackText');
-            const val = inp.value.trim().toLowerCase().replace(/^["']|["']$/g, '');
-            if (!val) return;
+            const badge = document.getElementById('modalChallengeProgressBadge');
+            if (!inp) return;
 
-            if (val === state.currentChallengeAnswer) {
+            const userVal = inp.value.trim().toLowerCase();
+            if (!userVal) return;
+
+            if (userVal === state.currentChallengeAnswer) {
                 state.challengeSolvedCount += 1;
+                inp.value = '';
+                if (badge) badge.textContent = `Solved ${state.challengeSolvedCount} / ${state.challengeTotalRequired}`;
+
                 if (state.challengeSolvedCount >= state.challengeTotalRequired) {
-                    document.getElementById('modalChallengeProgressBadge').textContent = `Solved ${state.challengeSolvedCount} / ${state.challengeTotalRequired} ✓`;
-                    document.getElementById('modalChallengePromptText').textContent = '🎉 Unlocked! Tap Dismiss below.';
-                    fb.textContent = 'Great job! Dismiss button unlocked (+25 Bonus XP).';
-                    document.getElementById('modalDismissBtn').disabled = false;
-                    document.getElementById('modalDismissBtnText').textContent = "✅ I'm Awake — Dismiss";
+                    state.brainChallengeCompleted = true;
+                    if (fb) fb.textContent = '🎉 Brain Challenge complete! (+25 Bonus XP)';
+                    updateRingingDismissLockState();
                 } else {
-                    fb.textContent = 'Correct! Solve the next one...';
-                    generateNextBrainChallengeQuestion();
-                    document.getElementById('modalDismissBtnText').textContent = `🔒 Solve (${state.challengeSolvedCount}/${state.challengeTotalRequired})`;
+                    if (fb) fb.textContent = 'Correct! Solve the next one...';
+                    generateNextBrainChallenge();
                 }
             } else {
-                fb.textContent = 'Not quite — try again!';
+                if (fb) fb.textContent = 'Not quite — check your answer and try again!';
                 inp.select();
             }
+        }
+
+        // Bathroom Secret Word Lock Handlers
+        function setupSecretWordForRingingModal() {
+            const box = document.getElementById('modalSecretWordBox');
+            const badge = document.getElementById('modalSecretWordStatusBadge');
+            const fb = document.getElementById('modalSecretWordFeedbackText');
+            const inp = document.getElementById('modalSecretWordInput');
+
+            if (!state.secretWordEnabled || !state.secretWord) {
+                state.secretWordCompleted = true;
+                if (box) box.classList.add('hidden');
+                return;
+            }
+
+            state.secretWordCompleted = false;
+            if (box) box.classList.remove('hidden');
+            if (badge) {
+                badge.textContent = 'Locked';
+                badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-cyan-600 text-white';
+            }
+            if (fb) fb.textContent = 'Enter your saved secret word (+20 Bonus XP).';
+            if (inp) {
+                inp.value = '';
+                if (!state.brainChallengeEnabled) setTimeout(() => inp.focus(), 60);
+            }
+        }
+
+        function submitSecretWordAnswer() {
+            const inp = document.getElementById('modalSecretWordInput');
+            const fb = document.getElementById('modalSecretWordFeedbackText');
+            const badge = document.getElementById('modalSecretWordStatusBadge');
+            const entered = (inp.value || '').trim().toLowerCase();
+            const expected = (state.secretWord || '').trim().toLowerCase();
+
+            if (!entered) return;
+            if (entered === expected) {
+                state.secretWordCompleted = true;
+                if (badge) {
+                    badge.textContent = 'Unlocked ✓';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-600 text-white';
+                }
+                if (fb) fb.textContent = 'Secret word verified! (+20 Bonus XP)';
+                updateRingingDismissLockState();
+            } else {
+                if (fb) fb.textContent = 'Wrong secret word — check your bathroom note!';
+                inp.select();
+            }
+        }
+
+        function updateRingingDismissLockState() {
+            const dismissBtn = document.getElementById('modalDismissBtn');
+            const dismissTxt = document.getElementById('modalDismissBtnText');
+            if (!dismissBtn || !dismissTxt) return;
+
+            if (!state.brainChallengeCompleted) {
+                dismissBtn.disabled = true;
+                dismissTxt.textContent = `🔒 Solve Math/Typing (${state.challengeSolvedCount}/${state.challengeTotalRequired})`;
+                return;
+            }
+            if (!state.secretWordCompleted) {
+                dismissBtn.disabled = true;
+                dismissTxt.textContent = '🚪 Enter Secret Word';
+                return;
+            }
+
+            dismissBtn.disabled = false;
+            dismissTxt.textContent = "✅ I'm Awake — Dismiss";
         }
 
         // XP, Account & Leaderboard Modal
@@ -2892,6 +3433,10 @@ Sent via GuardianWake Smart Alarm.`;
 
         function pad2(n) {
             return String(n).padStart(2, '0');
+        }
+
+        function getLocalDateKey(dateObj = new Date()) {
+            return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
         }
 
         function escapeHtml(str) {
