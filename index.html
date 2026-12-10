@@ -442,6 +442,9 @@
                                 <optgroup label="👑 VIP XP Shop Sounds" class="bg-slate-900 text-amber-300 font-semibold">
                                     <option value="vip-drill-sergeant" class="bg-slate-900 text-white">🎖️ VIP: Boot Camp Drill Sergeant</option>
                                     <option value="vip-retro-arcade" class="bg-slate-900 text-white">🕹️ VIP: 8-Bit Boss Battle</option>
+                                    <option value="vip-epic-orchestra" class="bg-slate-900 text-white">🎻 VIP: Epic Movie Trailer</option>
+                                    <option value="vip-ninja-gong" class="bg-slate-900 text-white">🥷 VIP: Samurai Temple Gong</option>
+                                    <option value="vip-space-launch" class="bg-slate-900 text-white">🚀 VIP: NASA Rocket Countdown</option>
                                 </optgroup>
                             </select>
                             <button type="button" onclick="pickRandomFunnySound()"
@@ -1024,8 +1027,8 @@
                 <div class="flex items-center gap-2">
                     <span class="text-2xl">🛒</span>
                     <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-white">GuardianWake XP Shop</h3>
-                        <p class="text-xs text-slate-400">Spend wake-up XP on Streak Freezes &amp; VIP unlocks</p>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">Daily Rotating XP Shop</h3>
+                        <p class="text-xs text-slate-400">Prizes switch every day at midnight! Spend XP on daily drops &amp; shields</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -1033,7 +1036,22 @@
                     <button type="button" onclick="closeXpShopModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold cursor-pointer">✕</button>
                 </div>
             </div>
-            <div id="xpShopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+
+            <!-- Daily Rotation Banner & Tomorrow Preview Toggle -->
+            <div class="rounded-2xl bg-slate-950/90 border border-indigo-500/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/35">🗓️ DAILY ROTATION</span>
+                    <span id="shopDateLabelText" class="text-slate-300 font-semibold">Today's Prizes</span>
+                    <span class="text-slate-500">•</span>
+                    <span class="text-slate-400">Switches in <strong id="shopRefreshCountdownText" class="font-mono text-indigo-300">--:--:--</strong></span>
+                </div>
+                <button type="button" id="toggleTomorrowShopBtn" onclick="toggleTomorrowShopPreview()"
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-[11px] font-bold transition cursor-pointer">
+                    👀 Peek Tomorrow's Prizes
+                </button>
+            </div>
+
+            <div id="xpShopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[58vh] overflow-y-auto pr-1"></div>
         </div>
     </div>
 
@@ -1160,6 +1178,9 @@
             bestStreak: 0,
             lastStreakDate: '',
             streakFreezes: 0,
+            doubleXpTokens: 0,
+            lastMysteryChestDate: '',
+            previewTomorrowShop: false,
             unlockedAvatars: [],
             unlockedVipSounds: [],
             dailyQuestsDate: '',
@@ -1354,6 +1375,8 @@
                     bestStreak: state.bestStreak,
                     lastStreakDate: state.lastStreakDate,
                     streakFreezes: state.streakFreezes,
+                    doubleXpTokens: state.doubleXpTokens,
+                    lastMysteryChestDate: state.lastMysteryChestDate,
                     unlockedAvatars: state.unlockedAvatars,
                     unlockedVipSounds: state.unlockedVipSounds,
                     dailyQuestsDate: state.dailyQuestsDate,
@@ -1786,6 +1809,7 @@
             }
 
             checkNightlyWindDown(now);
+            updateShopRefreshCountdown(now);
         }
 
         function formatTime24To12(time24) {
@@ -1895,6 +1919,16 @@
                 speakUtterance('DROP AND GIVE ME TWENTY RECRUIT! OUT OF THAT BUNK IMMEDIATELY!', 0.75, 1.18);
             } else if (soundType === 'vip-retro-arcade') {
                 [440, 554, 659, 880, 659, 880, 1174].forEach((n, i) => beep(n, i * 0.11, 0.1, 'square'));
+            } else if (soundType === 'vip-epic-orchestra') {
+                [130.81, 196.0, 261.63, 329.63].forEach(f => beep(f, 0, 0.95, 'sawtooth'));
+                speakUtterance('In a world where snoozing is not an option... one hero rises right now!', 0.72, 1.02);
+            } else if (soundType === 'vip-ninja-gong') {
+                beep(196, 0, 1.2, 'sine', 146.83);
+                beep(392, 0.05, 0.9, 'triangle', 293.66);
+                speakUtterance('Honor your morning discipline, warrior. Step out of bed!', 0.85, 1.05);
+            } else if (soundType === 'vip-space-launch') {
+                beep(180, 0, 1.1, 'sawtooth', 920);
+                speakUtterance('T-minus three, two, one, liftoff! Exit sleep orbit immediately!', 1.0, 1.12);
             } else {
                 // classic-beep
                 for (let i = 0; i < 4; i++) beep(880, i * 0.22, 0.12, 'square');
@@ -1925,7 +1959,7 @@
                 }, 500);
             }
 
-            const loopMs = ['wakeup-shout', 'parent-countdown', 'custom-tts', 'ai-coach-roast', 'vip-drill-sergeant', 'rooster', 'alien'].includes(soundType)
+            const loopMs = ['wakeup-shout', 'parent-countdown', 'custom-tts', 'ai-coach-roast', 'vip-drill-sergeant', 'vip-epic-orchestra', 'vip-ninja-gong', 'vip-space-launch', 'rooster', 'alien'].includes(soundType)
                 ? 4200
                 : 1800;
 
@@ -2377,20 +2411,33 @@
             if (state.brainChallengeEnabled) earnedXp += 25;
             if (state.secretWordEnabled && state.secretWord) earnedXp += 20;
 
+            if ((state.doubleXpTokens || 0) > 0) {
+                state.doubleXpTokens -= 1;
+                earnedXp *= 2;
+                streakBadgeMsg += ' • ⚡ 2x XP Boost!';
+            }
+
             awardUserXp(earnedXp, 'Dismissed alarm');
             renderStreakUI();
             saveSettings();
 
-            // Open post-alarm follow-up modal
-            document.getElementById('awakeStreakEarnedPill').textContent = streakBadgeMsg;
+            const streakPill = document.getElementById('awakeStreakEarnedPill');
+            if (streakPill) streakPill.textContent = streakBadgeMsg;
+
+            // Reset Morning Readiness Checklist items for the new wake-up
+            if (Array.isArray(state.checklistItems)) {
+                state.checklistItems.forEach(item => { item.done = false; });
+            }
             renderAwakeChecklist();
             updateAwakeFollowUpEmailLink();
 
             if (state.weatherBriefingEnabled) {
                 fetchAndRenderMorningWeather(true);
             } else {
-                document.getElementById('awakeWeatherSummaryText').textContent = 'Weather briefing disabled in Advanced Options.';
-                document.getElementById('awakeOutfitAdviceText').textContent = 'Have a great morning!';
+                const sumEl = document.getElementById('awakeWeatherSummaryText');
+                const advEl = document.getElementById('awakeOutfitAdviceText');
+                if (sumEl) sumEl.textContent = 'Morning weather briefing disabled';
+                if (advEl) advEl.textContent = 'Enable anytime in Step 1 → Advanced Options.';
             }
 
             if (state.aiCoachEnabled) {
@@ -3042,49 +3089,141 @@
             }).join('');
         }
 
-        const XP_SHOP_CATALOG = [
-            { id: 'freeze_1', icon: '🧊', title: 'Streak Freeze Shield', desc: 'Automatically protects your streak if you snooze or escalate once.', cost: 75, type: 'freeze' },
-            { id: 'vip_drill', icon: '🎖️', title: 'VIP: Drill Sergeant Voice', desc: 'Unlocks the Boot Camp Drill Sergeant wake-up ringtone.', cost: 100, type: 'sound', value: 'vip-drill-sergeant' },
-            { id: 'vip_arcade', icon: '🕹️', title: 'VIP: 8-Bit Boss Battle', desc: 'Unlocks the retro chiptune boss battle alarm tone.', cost: 90, type: 'sound', value: 'vip-retro-arcade' },
-            { id: 'avatar_dragon', icon: '🐉', title: 'VIP Mascot: Dragon', desc: 'Unlocks the Dragon avatar for your league profile.', cost: 80, type: 'avatar', value: '🐉' },
-            { id: 'avatar_astro', icon: '🧑‍🚀', title: 'VIP Mascot: Astronaut', desc: 'Unlocks the Astronaut avatar for your league profile.', cost: 80, type: 'avatar', value: '🧑‍🚀' },
-            { id: 'avatar_wizard', icon: '🧙‍♂️', title: 'VIP Mascot: Wizard', desc: 'Unlocks the Time Wizard avatar for your league profile.', cost: 80, type: 'avatar', value: '🧙‍♂️' }
+        const XP_SHOP_STAPLE_ITEMS = [
+            { id: 'freeze_1', icon: '🧊', title: 'Streak Freeze Shield', desc: 'Automatically protects your streak if you snooze or escalate once.', cost: 75, type: 'freeze', badge: 'DAILY STAPLE' },
+            { id: 'mystery_chest', icon: '🎁', title: 'Daily Mystery XP Chest', desc: 'Open once per day for a surprise 40–150 XP jackpot or bonus shield!', cost: 50, type: 'mystery', badge: '1X DAILY DRAW' }
         ];
 
+        const XP_SHOP_ROTATING_POOL = [
+            { id: 'double_xp_1', icon: '⚡', title: '2x Morning XP Token', desc: 'Doubles the total XP earned on your next alarm dismissal.', cost: 65, type: 'double_xp', badge: 'DAILY BOOST' },
+            { id: 'vip_drill', icon: '🎖️', title: 'VIP: Drill Sergeant Voice', desc: 'Unlocks the Boot Camp Drill Sergeant wake-up ringtone.', cost: 100, type: 'sound', value: 'vip-drill-sergeant', badge: 'DAILY RINGTONE' },
+            { id: 'vip_arcade', icon: '🕹️', title: 'VIP: 8-Bit Boss Battle', desc: 'Unlocks the retro chiptune boss battle alarm tone.', cost: 90, type: 'sound', value: 'vip-retro-arcade', badge: 'DAILY RINGTONE' },
+            { id: 'vip_orchestra', icon: '🎻', title: 'VIP: Epic Movie Trailer', desc: 'Unlocks dramatic movie-trailer brass & voiceover wake-up.', cost: 110, type: 'sound', value: 'vip-epic-orchestra', badge: 'DAILY RINGTONE' },
+            { id: 'vip_ninja', icon: '🥷', title: 'VIP: Samurai Temple Gong', desc: 'Unlocks the deep temple gong & warrior wake-up call.', cost: 95, type: 'sound', value: 'vip-ninja-gong', badge: 'DAILY RINGTONE' },
+            { id: 'vip_space', icon: '🚀', title: 'VIP: NASA Rocket Countdown', desc: 'Unlocks the rocket launch turbine & liftoff countdown.', cost: 105, type: 'sound', value: 'vip-space-launch', badge: 'DAILY RINGTONE' },
+            { id: 'avatar_dragon', icon: '🐉', title: 'VIP Mascot: Dragon', desc: 'Unlocks the Dragon avatar for your league profile.', cost: 80, type: 'avatar', value: '🐉', badge: 'DAILY AVATAR' },
+            { id: 'avatar_astro', icon: '🧑‍🚀', title: 'VIP Mascot: Astronaut', desc: 'Unlocks the Astronaut avatar for your league profile.', cost: 80, type: 'avatar', value: '🧑‍🚀', badge: 'DAILY AVATAR' },
+            { id: 'avatar_wizard', icon: '🧙‍♂️', title: 'VIP Mascot: Time Wizard', desc: 'Unlocks the Time Wizard avatar for your league profile.', cost: 80, type: 'avatar', value: '🧙‍♂️', badge: 'DAILY AVATAR' },
+            { id: 'avatar_ninja', icon: '🥷', title: 'VIP Mascot: Shadow Ninja', desc: 'Unlocks the Shadow Ninja avatar for your league profile.', cost: 85, type: 'avatar', value: '🥷', badge: 'DAILY AVATAR' },
+            { id: 'avatar_trex', icon: '🦖', title: 'VIP Mascot: T-Rex Riser', desc: 'Unlocks the T-Rex avatar for your league profile.', cost: 85, type: 'avatar', value: '🦖', badge: 'DAILY AVATAR' },
+            { id: 'avatar_crown', icon: '👑', title: 'VIP Mascot: Golden Crown', desc: 'Unlocks the rare Golden Crown avatar for your profile.', cost: 120, type: 'avatar', value: '👑', badge: 'RARE DAILY' }
+        ];
+
+        function hashDateKey(dateKey) {
+            let h = 2166136261;
+            for (let i = 0; i < dateKey.length; i++) {
+                h ^= dateKey.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return h >>> 0;
+        }
+
+        function getDailyRotatedShopItems(dateKey = getLocalDateKey()) {
+            const seed = hashDateKey(dateKey);
+            const pool = [...XP_SHOP_ROTATING_POOL];
+            let s = seed;
+            for (let i = pool.length - 1; i > 0; i--) {
+                s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+                const j = s % (i + 1);
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return [...XP_SHOP_STAPLE_ITEMS, ...pool.slice(0, 4)];
+        }
+
+        function updateShopRefreshCountdown(now = new Date()) {
+            const el = document.getElementById('shopRefreshCountdownText');
+            if (!el) return;
+            const midnight = new Date(now);
+            midnight.setHours(24, 0, 0, 0);
+            const diff = Math.max(0, midnight.getTime() - now.getTime());
+            el.textContent = formatDurationHHMMSS(diff);
+        }
+
+        function toggleTomorrowShopPreview() {
+            state.previewTomorrowShop = !state.previewTomorrowShop;
+            renderXpShopItems();
+        }
+
         function openXpShopModal() {
+            state.previewTomorrowShop = false;
+            updateShopRefreshCountdown(new Date());
             renderXpShopItems();
             document.getElementById('xpShopModal').classList.remove('hidden');
         }
 
         function closeXpShopModal() {
+            state.previewTomorrowShop = false;
             document.getElementById('xpShopModal').classList.add('hidden');
         }
 
         function renderXpShopItems() {
             const grid = document.getElementById('xpShopItemsGrid');
             const bal = document.getElementById('shopModalBalanceBadge');
+            const dateLbl = document.getElementById('shopDateLabelText');
+            const peekBtn = document.getElementById('toggleTomorrowShopBtn');
             if (bal) bal.textContent = `⚡ ${state.account.xp} XP`;
             if (!grid) return;
 
-            grid.innerHTML = XP_SHOP_CATALOG.map(item => {
+            const targetDate = new Date();
+            if (state.previewTomorrowShop) {
+                targetDate.setDate(targetDate.getDate() + 1);
+            }
+            const dateKey = getLocalDateKey(targetDate);
+            if (dateLbl) {
+                dateLbl.textContent = state.previewTomorrowShop
+                    ? `Tomorrow's Drop (${dateKey})`
+                    : `Today's Prizes (${dateKey})`;
+            }
+            if (peekBtn) {
+                peekBtn.textContent = state.previewTomorrowShop
+                    ? '⬅️ Back to Today\'s Shop'
+                    : '👀 Peek Tomorrow\'s Prizes';
+            }
+
+            const activeCatalog = getDailyRotatedShopItems(dateKey);
+            const todayKey = getLocalDateKey();
+
+            grid.innerHTML = activeCatalog.map(item => {
                 const owned = (item.type === 'sound' && state.unlockedVipSounds.includes(item.value)) ||
                               (item.type === 'avatar' && state.unlockedAvatars.includes(item.value));
+                const chestOpenedToday = item.type === 'mystery' && state.lastMysteryChestDate === todayKey;
                 const canAfford = state.account.xp >= item.cost;
+                const isPreviewOnly = state.previewTomorrowShop;
+
+                let statusNote = '';
+                if (item.type === 'freeze') statusNote = `Owned: ${state.streakFreezes || 0}`;
+                if (item.type === 'double_xp') statusNote = `Active Tokens: ${state.doubleXpTokens || 0}`;
+
+                const btnDisabled = isPreviewOnly || owned || chestOpenedToday || !canAfford;
+                const btnLabel = isPreviewOnly
+                    ? '🔒 Unlocks Tomorrow'
+                    : owned
+                        ? '✓ Unlocked'
+                        : chestOpenedToday
+                            ? '✓ Opened Today'
+                            : canAfford
+                                ? `Buy for ${item.cost} XP`
+                                : `Need ${item.cost - state.account.xp} more XP`;
+
                 return `
                     <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col justify-between gap-3 text-xs">
                         <div class="space-y-1">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <span class="text-2xl">${item.icon}</span>
-                                <span class="font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${item.cost} XP</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">${item.badge || 'DAILY'}</span>
+                                    <span class="font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${item.cost} XP</span>
+                                </div>
                             </div>
                             <h4 class="font-bold text-white text-sm pt-1">${escapeHtml(item.title)}</h4>
                             <p class="text-[11px] text-slate-400">${escapeHtml(item.desc)}</p>
+                            ${statusNote ? `<p class="text-[10px] font-mono text-emerald-400 pt-0.5">${statusNote}</p>` : ''}
                         </div>
-                        <button type="button" onclick="buyXpShopItem('${item.id}')" ${owned || !canAfford ? 'disabled' : ''}
+                        <button type="button" onclick="buyXpShopItem('${item.id}')" ${btnDisabled ? 'disabled' : ''}
                             class="w-full py-2 px-3 rounded-xl font-bold text-xs transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                                owned ? 'bg-slate-800 text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                                (owned || chestOpenedToday) ? 'bg-slate-800 text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-500 text-white'
                             }">
-                            ${owned ? '✓ Unlocked' : canAfford ? `Buy for ${item.cost} XP` : `Need ${item.cost - state.account.xp} more XP`}
+                            ${btnLabel}
                         </button>
                     </div>
                 `;
@@ -3092,24 +3231,43 @@
         }
 
         function buyXpShopItem(itemId) {
-            const item = XP_SHOP_CATALOG.find(i => i.id === itemId);
+            if (state.previewTomorrowShop) return;
+            const todayItems = getDailyRotatedShopItems(getLocalDateKey());
+            const item = todayItems.find(i => i.id === itemId);
             if (!item || state.account.xp < item.cost) return;
 
             if (item.type === 'freeze') {
                 state.streakFreezes += 1;
+                awardUserXp(-item.cost, `Purchased ${item.title}`);
+                showToast(`🧊 Streak Freeze Shield added!`, 'success');
+            } else if (item.type === 'double_xp') {
+                state.doubleXpTokens = (state.doubleXpTokens || 0) + 1;
+                awardUserXp(-item.cost, `Purchased ${item.title}`);
+                showToast(`⚡ 2x Morning XP Token ready for your next alarm!`, 'success');
+            } else if (item.type === 'mystery') {
+                const todayKey = getLocalDateKey();
+                if (state.lastMysteryChestDate === todayKey) return;
+                state.lastMysteryChestDate = todayKey;
+                const rewards = [40, 65, 85, 110, 150];
+                const wonXp = rewards[Math.floor(Math.random() * rewards.length)];
+                const netDelta = wonXp - item.cost;
+                awardUserXp(netDelta, `Daily Mystery Chest (${wonXp} XP reward)`);
+                showToast(`🎁 Mystery Chest gave you ${wonXp} XP!`, 'success');
             } else if (item.type === 'sound') {
                 if (state.unlockedVipSounds.includes(item.value)) return;
                 state.unlockedVipSounds.push(item.value);
+                awardUserXp(-item.cost, `Purchased ${item.title}`);
+                showToast(`🎉 Unlocked ${item.title}!`, 'success');
             } else if (item.type === 'avatar') {
                 if (state.unlockedAvatars.includes(item.value)) return;
                 state.unlockedAvatars.push(item.value);
                 state.account.avatar = item.value;
+                awardUserXp(-item.cost, `Purchased ${item.title}`);
+                showToast(`🎉 Unlocked ${item.title}!`, 'success');
             }
 
-            awardUserXp(-item.cost, `Purchased ${item.title}`);
             renderStreakUI();
             renderXpShopItems();
-            showToast(`🎉 Purchased ${item.title}!`, 'success');
         }
 
         // =========================================================================
