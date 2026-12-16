@@ -170,6 +170,32 @@
             background: rgba(99, 102, 241, 0.45);
             border-radius: 999px;
         }
+
+        /* Sleep Sound Ambient Pulse */
+        @keyframes sleepBreath {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .sleep-breath {
+            animation: sleepBreath 4s infinite ease-in-out;
+        }
+
+        /* Voice Memo Recording Indicator */
+        @keyframes recBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .rec-blink {
+            animation: recBlink 0.9s infinite ease-in-out;
+        }
+
+        /* Nightstand Dimming Overlay (Stays pure black regardless of Light Mode) */
+        #nightstandOverlay {
+            background-color: #000000 !important;
+        }
+        #nightstandOverlay .nightstand-clock-face {
+            text-shadow: 0 0 28px currentColor;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white">
@@ -249,74 +275,117 @@
             </div>
         </header>
 
-        <!-- 1. HERO LIVE DIGITAL CLOCK & COUNTDOWN CARD (ORIGINAL CLEAN STRUCTURE) -->
-        <section class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <!-- Live Current Clock -->
-                <div class="lg:col-span-7 text-center lg:text-left space-y-1.5">
-                    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-indigo-400">
-                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-ping"></span>
-                        <span>Current Local Time</span>
-                    </div>
-                    <div id="liveClockDisplay" class="font-mono text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white">
-                        12:00:00 AM
-                    </div>
-                    <p id="liveDateDisplay" class="text-sm sm:text-base text-slate-400 font-medium">
-                        Loading current date...
-                    </p>
+        <!-- 1. HERO LIVE CLOCK & NEXT-ALARM COUNTDOWN -->
+        <section class="glass-card rounded-3xl p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <!-- Live Clock -->
+                <div class="space-y-1.5">
+                    <div id="liveDateDisplay" class="text-xs sm:text-sm font-medium text-indigo-300">Loading date...</div>
+                    <div id="liveClockDisplay" class="font-mono text-4xl sm:text-6xl font-extrabold tracking-tight text-white">--:--:-- --</div>
                 </div>
 
-                <!-- Active Alarm Countdown Box -->
-                <div class="lg:col-span-5 rounded-2xl bg-slate-900/85 border border-slate-800 p-5 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Next Alarm</span>
-                        <span id="alarmStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
-                            NO ALARM SET
-                        </span>
+                <!-- Next Alarm Status Box -->
+                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4 min-w-[260px]">
+                    <div class="space-y-1 flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="alarmStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">NO ALARM SET</span>
+                        </div>
+                        <div id="scheduledTimeText" class="font-mono text-xl font-bold text-white">--:-- --</div>
+                        <div id="scheduledMetaText" class="text-[11px] text-slate-400 truncate">Set an alarm below to begin</div>
                     </div>
-
-                    <div id="activeAlarmDetails" class="space-y-1">
-                        <div id="scheduledTimeText" class="text-lg sm:text-xl font-bold text-white">--:-- --</div>
-                        <div id="scheduledMetaText" class="text-xs text-slate-400 truncate">Set an alarm below to begin</div>
-                    </div>
-
-                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
-                        <div>
-                            <span class="block text-[10px] uppercase tracking-wider text-slate-500">Time Remaining</span>
-                            <span id="countdownText" class="font-mono text-2xl font-extrabold text-indigo-400">--:--:--</span>
+                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Rings In</div>
+                            <div id="countdownText" class="font-mono text-base font-extrabold text-indigo-400">--:--:--</div>
                         </div>
                         <button type="button" id="cancelAlarmBtn" onclick="cancelActiveAlarm()"
-                            class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition cursor-pointer">
+                            class="hidden px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition cursor-pointer">
                             Turn Off
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Compact Bottom Streak & Quick-Access Strip -->
-            <div class="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+            <!-- Streak Counter & Quick Actions Strip -->
+            <div class="mt-5 pt-4 border-t border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-xs">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-xs">
                         <span>🔥</span>
-                        <span class="font-bold text-amber-300"><span id="streakCountDisplay">0</span>-Day Streak</span>
-                        <span class="text-slate-400 font-mono text-[11px]">(Best: <span id="bestStreakDisplay">0</span>)</span>
+                        <span class="font-bold text-amber-300"><span id="streakCountDisplay" class="font-mono">0</span>-Day Streak</span>
+                        <span class="text-slate-500">|</span>
+                        <span class="text-slate-300 text-[11px]">Best: <strong id="bestStreakDisplay" class="font-mono text-white">0</strong></span>
                     </div>
-                    <span id="streakUnitDisplay" class="hidden">mornings in a row without snoozing</span>
-                    <div id="streakBadgesRow" class="flex flex-wrap items-center gap-1.5">
-                        <!-- Milestone badges injected dynamically -->
-                    </div>
+                    <div id="streakBadgesRow" class="flex flex-wrap items-center gap-1.5"></div>
                 </div>
 
-                <div class="flex items-center gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
                     <button type="button" onclick="openAccountModal()"
                         class="px-3 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 font-semibold transition cursor-pointer">
                         🏆 League Standings
                     </button>
+                    <button type="button" onclick="openPowerNapModal()"
+                        class="px-3 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold transition cursor-pointer">
+                        ⚡ Power-Nap
+                    </button>
+                    <button type="button" onclick="enterNightstandMode()"
+                        class="px-3 py-1 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition cursor-pointer">
+                        🌙 Nightstand
+                    </button>
                     <button type="button" onclick="openStatsBedtimeModal()"
                         class="px-3 py-1 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold transition cursor-pointer">
-                        🌙 Bedtime Calculator
+                        📊 Sleep &amp; Stats
                     </button>
                 </div>
+            </div>
+
+            <!-- Power-Nap Live Countdown Banner (Independent of Saved Alarms) -->
+            <div id="powerNapBanner" class="hidden mt-4 rounded-2xl bg-amber-950/75 border border-amber-400/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs">
+                    <span class="text-lg">⚡</span>
+                    <div>
+                        <div id="powerNapBannerTitle" class="font-bold text-amber-200">Power-Nap Timer Active</div>
+                        <div class="text-slate-300">Waking up in <span id="powerNapTimerText" class="font-mono font-bold text-amber-300">20:00</span> • Won't change school alarms or streak</div>
+                    </div>
+                </div>
+                <button type="button" onclick="cancelPowerNap()"
+                    class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer self-start sm:self-center">
+                    Cancel Nap
+                </button>
+            </div>
+
+            <!-- "Out the Door" Commute Countdown Banner (Shown After Dismissing Alarm) -->
+            <div id="commuteBanner" class="hidden mt-4 rounded-2xl bg-sky-950/80 border border-sky-400/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs">
+                    <span id="commuteBannerIcon" class="text-lg">🚌</span>
+                    <div>
+                        <div id="commuteBannerTitle" class="font-bold text-white">Out the Door Countdown</div>
+                        <div id="commuteBannerSub" class="text-slate-300">Target departure: <strong id="commuteTargetText" class="font-mono text-sky-300">07:35 AM</strong> • <span id="commuteTimerText" class="font-mono font-extrabold text-sky-300">00:35:00</span></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="completeCommuteOnTime()"
+                        class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition cursor-pointer">
+                        🚀 Heading Out! (+10 XP)
+                    </button>
+                    <button type="button" onclick="dismissCommuteBanner()"
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
+                        Hide
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Sleep Sound Ambient Mini-Bar -->
+            <div id="sleepSoundActiveBanner" class="hidden mt-4 rounded-2xl bg-violet-950/75 border border-violet-400/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-base sleep-breath" id="sleepSoundActiveIcon">🌧️</span>
+                    <span class="font-bold text-violet-200" id="sleepSoundActiveLabel">Soft Rain Playing</span>
+                    <span class="text-slate-400">•</span>
+                    <span id="sleepSoundTimerLabel" class="font-mono text-violet-300">Continuous</span>
+                </div>
+                <button type="button" onclick="stopSleepSound(true)"
+                    class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition cursor-pointer">
+                    Stop Sound
+                </button>
             </div>
 
             <!-- Anti-Relapse "Are You Still Awake?" Live Check-In Bar (Shown after dismissal when enabled) -->
@@ -428,6 +497,7 @@
                                     <option value="ai-coach-roast" class="bg-slate-900 text-white">🤖 AI Morning Hype Coach / Roast (Gemini)</option>
                                     <option value="wakeup-shout" class="bg-slate-900 text-white">🗣️ "WAKE UP!!!!! WAKE UP!!!"</option>
                                     <option value="custom-tts" class="bg-slate-900 text-white">🎙️ Custom Spoken Script (Your Words)</option>
+                                    <option value="voice-memo" class="bg-slate-900 text-white">🎤 My Recorded Voice Memo (Mic)</option>
                                     <option value="parent-countdown" class="bg-slate-900 text-white">🚨 "Mom &amp; Dad Are Counting to 3!"</option>
                                     <option value="rooster" class="bg-slate-900 text-white">🐔 Dramatic Barnyard Rooster</option>
                                     <option value="airhorn" class="bg-slate-900 text-white">🎺 Chaotic MLG Airhorn</option>
@@ -440,11 +510,11 @@
                                     <option value="urgent-pulse" class="bg-slate-900 text-white">⚡ Urgent High-Alert Pulse</option>
                                 </optgroup>
                                 <optgroup label="👑 VIP XP Shop Sounds" class="bg-slate-900 text-amber-300 font-semibold">
-                                    <option value="vip-drill-sergeant" class="bg-slate-900 text-white">🎖️ VIP: Boot Camp Drill Sergeant</option>
-                                    <option value="vip-retro-arcade" class="bg-slate-900 text-white">🕹️ VIP: 8-Bit Boss Battle</option>
-                                    <option value="vip-epic-orchestra" class="bg-slate-900 text-white">🎻 VIP: Epic Movie Trailer</option>
-                                    <option value="vip-ninja-gong" class="bg-slate-900 text-white">🥷 VIP: Samurai Temple Gong</option>
-                                    <option value="vip-space-launch" class="bg-slate-900 text-white">🚀 VIP: NASA Rocket Countdown</option>
+                                    <option value="vip-drill-sergeant" data-vip-label="VIP: Boot Camp Drill Sergeant" class="bg-slate-900 text-white">🔒 VIP: Boot Camp Drill Sergeant</option>
+                                    <option value="vip-retro-arcade" data-vip-label="VIP: 8-Bit Boss Battle" class="bg-slate-900 text-white">🔒 VIP: 8-Bit Boss Battle</option>
+                                    <option value="vip-epic-orchestra" data-vip-label="VIP: Epic Movie Trailer" class="bg-slate-900 text-white">🔒 VIP: Epic Movie Trailer</option>
+                                    <option value="vip-ninja-gong" data-vip-label="VIP: Samurai Temple Gong" class="bg-slate-900 text-white">🔒 VIP: Samurai Temple Gong</option>
+                                    <option value="vip-space-launch" data-vip-label="VIP: NASA Rocket Countdown" class="bg-slate-900 text-white">🔒 VIP: NASA Rocket Countdown</option>
                                 </optgroup>
                             </select>
                             <button type="button" onclick="pickRandomFunnySound()"
@@ -499,6 +569,37 @@
                                 <p id="aiCoachPreviewQuote" class="text-[11px] text-slate-300 italic bg-slate-950/80 rounded-lg px-2.5 py-1.5 border border-slate-800">
                                     "Rise and shine! Your streak and weather-tailored pep talk will generate automatically when your alarm rings."
                                 </p>
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 pt-1">
+                                    <input type="password" id="geminiApiKeyInput" onchange="saveGeminiApiKey(this.value)" placeholder="Optional Gemini API Key (for live AI speeches)"
+                                        class="flex-1 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-[10px] px-2.5 py-1.5 outline-none">
+                                    <span id="aiCoachModeBadge" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-700 shrink-0 text-center">
+                                        Smart Built-In
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Record Your Own Voice Memo Alarm -->
+                            <div class="rounded-xl bg-rose-950/35 border border-rose-500/30 p-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-rose-300">🎤 Voice Memo Alarm (Max 5s)</span>
+                                    <span id="voiceMemoStatusBadge" class="text-[10px] font-mono text-slate-400">No clip saved</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" id="recordMemoBtn" onclick="toggleVoiceMemoRecording()"
+                                        class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5">
+                                        <span>⏺</span>
+                                        <span id="recordMemoBtnLabel">Record 5s Clip</span>
+                                    </button>
+                                    <button type="button" id="previewMemoBtn" onclick="previewVoiceMemo()" disabled
+                                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                        ▶ Preview
+                                    </button>
+                                    <button type="button" id="deleteMemoBtn" onclick="deleteVoiceMemo()" disabled
+                                        class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950 text-rose-300 border border-slate-700 text-[11px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                        Delete
+                                    </button>
+                                </div>
+                                <p class="text-[10px] text-slate-400">Record your own voice, a friend, or a parent! Select <strong class="text-slate-200">My Recorded Voice Memo</strong> in the ringtone list to arm it.</p>
                             </div>
 
                             <!-- Custom TTS Voice Script -->
@@ -610,6 +711,25 @@
                                 <button type="button" onclick="previewMorningWeatherBriefing()" class="text-sky-400 hover:underline text-[11px] font-semibold cursor-pointer">
                                     Test Briefing
                                 </button>
+                            </div>
+
+                            <!-- "Out the Door" Commute Countdown Setting -->
+                            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="commuteEnabledCheckbox" class="rounded border-slate-600 text-sky-500">
+                                        <span class="text-slate-200 font-semibold">🚌 "Out the Door" Commute Countdown</span>
+                                    </label>
+                                    <button type="button" onclick="activateCommuteCountdown(true)" class="text-sky-400 hover:underline text-[11px] font-semibold cursor-pointer">
+                                        Preview Bar
+                                    </button>
+                                </div>
+                                <div id="commuteOptionsPanel" class="hidden grid grid-cols-2 gap-2">
+                                    <input type="time" id="commuteTimeInput" value="07:35"
+                                        class="rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-xs px-2.5 py-1.5 outline-none">
+                                    <input type="text" id="commuteLabelInput" value="Bus / School Departure" placeholder="e.g., Bus leaves"
+                                        class="rounded-lg bg-slate-950 border border-slate-700 text-white text-xs px-2.5 py-1.5 outline-none">
+                                </div>
                             </div>
 
                             <!-- Customizable 3-Item Morning Readiness Checklist -->
@@ -949,7 +1069,10 @@
                 <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">🎯 Daily Morning Quests</span>
-                        <span id="leagueTierBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">🥉 Bronze League</span>
+                        <div class="flex items-center gap-2">
+                            <span id="leagueTierProgressText" class="text-[10px] font-mono text-slate-400 hidden sm:inline"></span>
+                            <span id="leagueTierBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">🥉 Bronze League</span>
+                        </div>
                     </div>
                     <div id="dailyQuestsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
                 </div>
@@ -1016,77 +1139,102 @@
                     </button>
                 </div>
                 <div id="savedProfilesList" class="space-y-1.5"></div>
+
+                <!-- Backup & Transfer Code Box -->
+                <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-indigo-300">💾 Backup &amp; Transfer Code</span>
+                            <p class="text-[11px] text-slate-400">Move your XP, streak, alarms, and unlocks to another browser or device</p>
+                        </div>
+                        <button type="button" onclick="copyBackupCode()"
+                            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition cursor-pointer">
+                            📋 Copy Backup Code
+                        </button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="restoreBackupCodeInput" placeholder="Paste GW1:... backup code here to restore"
+                            class="flex-1 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono text-[11px] px-3 py-2 outline-none">
+                        <button type="button" onclick="restoreFromBackupCode()"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition cursor-pointer shrink-0">
+                            Restore Data
+                        </button>
+                    </div>
+                    <p id="backupStatusText" class="hidden text-[11px] font-semibold"></p>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- 4. XP SHOP MODAL -->
+    <!-- 4. DAILY ROTATING XP SHOP MODAL -->
     <div id="xpShopModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="max-w-2xl w-full rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl p-6 space-y-4">
+        <div class="max-w-3xl w-full rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🛒</span>
                     <div>
                         <h3 class="text-base sm:text-lg font-extrabold text-white">Daily Rotating XP Shop</h3>
-                        <p class="text-xs text-slate-400">Prizes switch every day at midnight! Spend XP on daily drops &amp; shields</p>
+                        <p class="text-xs text-slate-400"><span id="shopDateLabelText">Today's Prizes</span> • Refreshes in <span id="shopRefreshCountdownText" class="font-mono text-amber-300">--:--:--</span></p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span id="shopModalBalanceBadge" class="px-3 py-1 rounded-xl font-mono text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">⚡ 0 XP</span>
-                    <button type="button" onclick="closeXpShopModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold cursor-pointer">✕</button>
+                    <span id="shopModalBalanceBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/35">⚡ 0 XP</span>
+                    <button type="button" onclick="closeXpShopModal()"
+                        class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold cursor-pointer">
+                        ✕
+                    </button>
                 </div>
             </div>
 
-            <!-- Daily Rotation Banner & Tomorrow Preview Toggle -->
-            <div class="rounded-2xl bg-slate-950/90 border border-indigo-500/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/35">🗓️ DAILY ROTATION</span>
-                    <span id="shopDateLabelText" class="text-slate-300 font-semibold">Today's Prizes</span>
-                    <span class="text-slate-500">•</span>
-                    <span class="text-slate-400">Switches in <strong id="shopRefreshCountdownText" class="font-mono text-indigo-300">--:--:--</strong></span>
-                </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400">Spend XP earned from waking up on time on shields, VIP tones, boosts &amp; avatars.</span>
                 <button type="button" id="toggleTomorrowShopBtn" onclick="toggleTomorrowShopPreview()"
-                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-[11px] font-bold transition cursor-pointer">
+                    class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold text-[11px] transition cursor-pointer">
                     👀 Peek Tomorrow's Prizes
                 </button>
             </div>
 
-            <div id="xpShopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[58vh] overflow-y-auto pr-1"></div>
+            <div id="xpShopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
     </div>
 
-    <!-- 5. WEEKLY STATS & SMART BEDTIME CALCULATOR MODAL -->
+    <!-- 5. WEEKLY REPORT CARD, 30-DAY HEATMAP & SMART BEDTIME CALCULATOR MODAL -->
     <div id="statsBedtimeModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="max-w-3xl w-full rounded-3xl bg-slate-900 border border-indigo-500/40 shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="max-w-4xl w-full rounded-3xl bg-slate-900 border border-indigo-500/40 shadow-2xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2.5">
                     <span class="text-2xl">📊</span>
                     <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-white">Weekly Report Card &amp; Smart Bedtime Calculator</h3>
-                        <p class="text-xs text-slate-400">Track 7-day consistency and plan 90-minute REM sleep cycles</p>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">Weekly Report Card &amp; Sleep Studio</h3>
+                        <p class="text-xs text-slate-400">Track wake-up consistency, 30-day heatmap, sleep cycles &amp; ambient sounds</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeStatsBedtimeModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold cursor-pointer">✕</button>
+                <button type="button" onclick="closeStatsBedtimeModal()"
+                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <!-- Left: Weekly Report Card -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Left: Weekly Wake-Up Stats & 30-Day Heatmap -->
                 <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">7-Day Wake-Up Consistency</span>
-                        <span id="weeklyGradeBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Grade: A</span>
+                        <span class="text-xs font-bold text-white">📈 Weekly Consistency</span>
+                        <span id="weeklyGradeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Grade: A+</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-center text-xs">
-                        <div class="rounded-xl bg-slate-900 p-2 border border-slate-800">
-                            <span class="text-slate-400 block text-[10px]">On-Time Rate</span>
-                            <strong id="statOnTimeRate" class="font-mono text-emerald-400 text-sm">86%</strong>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5">
+                            <div class="text-[10px] text-slate-400">On-Time Rate</div>
+                            <div id="statOnTimeRate" class="font-mono text-lg font-extrabold text-emerald-400">100%</div>
                         </div>
-                        <div class="rounded-xl bg-slate-900 p-2 border border-slate-800">
-                            <span class="text-slate-400 block text-[10px]">Avg Wake-Up</span>
-                            <strong id="statAvgWakeTime" class="font-mono text-white text-sm">06:54 AM</strong>
+                        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5">
+                            <div class="text-[10px] text-slate-400">Avg Wake-Up</div>
+                            <div id="statAvgWakeTime" class="font-mono text-lg font-extrabold text-indigo-300">--:--</div>
                         </div>
                     </div>
-                    <div id="weeklyChartContainer" class="grid grid-cols-7 gap-1.5 items-end h-28 pt-3"></div>
+
+                    <div id="weeklyChartContainer" class="grid grid-cols-7 gap-2 items-end h-28 pt-2 px-1"></div>
                     <div class="flex gap-2 pt-1">
                         <a id="sendWeeklyReportBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="recordWeeklyReportSent()"
                             class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs text-center transition">
@@ -1096,25 +1244,171 @@
                             Copy
                         </button>
                     </div>
+
+                    <!-- 30-Day Monthly Streak Heatmap -->
+                    <div class="pt-3 border-t border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-white">📅 30-Day Streak Heatmap</span>
+                            <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500"></span>On-Time</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-500"></span>Snooze</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-rose-500"></span>Missed</span>
+                            </div>
+                        </div>
+                        <div id="monthlyHeatmapGrid" class="grid grid-cols-10 gap-1.5"></div>
+                    </div>
                 </div>
 
-                <!-- Right: Smart Bedtime Cycle Calculator -->
-                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">🌙 Smart Bedtime Calculator</span>
-                        <input type="time" id="bedtimeTargetWakeInput" value="07:00" onchange="renderBedtimeCycles()"
-                            class="rounded-lg bg-slate-900 border border-slate-700 text-white font-mono text-xs px-2 py-1">
+                <!-- Right: Smart Bedtime Cycle Calculator & Sleep Sounds -->
+                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">🌙 Smart Bedtime Calculator</span>
+                            <input type="time" id="bedtimeTargetWakeInput" value="07:00" onchange="renderBedtimeCycles()"
+                                class="rounded-lg bg-slate-900 border border-slate-700 text-white font-mono text-xs px-2 py-1">
+                        </div>
+                        <div id="bedtimeCyclesList" class="space-y-2"></div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="windDownAlertCheckbox" class="rounded border-slate-600 text-indigo-500">
+                                <span id="selectedBedtimeLabel" class="text-slate-300 text-[11px]">Wind-down chime at 10:15 PM</span>
+                            </label>
+                            <button type="button" onclick="playWindDownChime()" class="text-indigo-400 hover:underline text-[11px] font-semibold cursor-pointer">Preview</button>
+                        </div>
                     </div>
-                    <div id="bedtimeCyclesList" class="space-y-2"></div>
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
-                        <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" id="windDownAlertCheckbox" class="rounded border-slate-600 text-indigo-500">
-                            <span id="selectedBedtimeLabel" class="text-slate-300 text-[11px]">Wind-down chime at 10:15 PM</span>
-                        </label>
-                        <button type="button" onclick="playWindDownChime()" class="text-indigo-400 hover:underline text-[11px] font-semibold cursor-pointer">Preview</button>
+
+                    <!-- Synthesized Sleep Sounds + Auto-Shutoff Timer -->
+                    <div class="pt-3 border-t border-slate-800 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-white">🌧️ Sleep Sounds &amp; Timer</span>
+                            <span id="sleepModalStatusText" class="text-[10px] font-mono text-violet-300">Off</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-sleep-sound="rain" onclick="startSleepSound('rain')"
+                                class="sleep-sound-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-[11px] transition cursor-pointer">
+                                🌧️ Rain
+                            </button>
+                            <button type="button" data-sleep-sound="brown" onclick="startSleepSound('brown')"
+                                class="sleep-sound-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-[11px] transition cursor-pointer">
+                                🌫️ Brown
+                            </button>
+                            <button type="button" data-sleep-sound="ocean" onclick="startSleepSound('ocean')"
+                                class="sleep-sound-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-[11px] transition cursor-pointer">
+                                🌊 Ocean
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-slate-400">Vol</span>
+                            <input type="range" id="sleepSoundVolumeSlider" min="5" max="100" value="35" oninput="setSleepSoundVolume(this.value)"
+                                class="flex-1 accent-violet-500 cursor-pointer">
+                            <select id="sleepTimerMinutesSelect" class="rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px] px-2 py-1 outline-none">
+                                <option value="15">15 min</option>
+                                <option value="30" selected>30 min</option>
+                                <option value="60">60 min</option>
+                                <option value="0">Continuous</option>
+                            </select>
+                            <button type="button" onclick="stopSleepSound(true)"
+                                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer">
+                                Stop
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 6. QUICK POWER-NAP TIMER MODAL -->
+    <div id="powerNapModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-sm w-full rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">⚡</span>
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Quick Power-Nap</h3>
+                        <p class="text-[11px] text-slate-400">Doesn't alter saved alarms or wake-up streaks</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePowerNapModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="startPowerNap(20, 'Power Nap (20m)')"
+                    class="py-3 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 font-bold text-xs transition cursor-pointer">
+                    <span class="block text-lg font-mono">20m</span>
+                    <span class="text-[10px] text-amber-300/80">Energizing Nap</span>
+                </button>
+                <button type="button" onclick="startPowerNap(90, 'Full Cycle Nap (90m)')"
+                    class="py-3 px-3 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-200 font-bold text-xs transition cursor-pointer">
+                    <span class="block text-lg font-mono">90m</span>
+                    <span class="text-[10px] text-indigo-300/80">Full REM Cycle</span>
+                </button>
+                <button type="button" onclick="startPowerNap(15, 'Cat Nap (15m)')"
+                    class="py-2.5 px-3 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer">
+                    15 Min Quick
+                </button>
+                <button type="button" onclick="startPowerNap(0.17, 'Test Nap (10s)')"
+                    class="py-2.5 px-3 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-xs transition cursor-pointer">
+                    ⚡ 10s Test
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
+                <input type="number" id="customNapMinutesInput" min="1" max="240" value="30"
+                    class="w-24 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-sm px-3 py-2 outline-none">
+                <span class="text-xs text-slate-400 flex-1">minutes</span>
+                <button type="button" onclick="startCustomPowerNap()"
+                    class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition cursor-pointer">
+                    Start Nap
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. FULLSCREEN NIGHTSTAND MODE + SCREEN WAKE LOCK OVERLAY -->
+    <div id="nightstandOverlay" class="hidden fixed inset-0 z-40 bg-black flex flex-col items-center justify-between p-6 sm:p-10 select-none">
+        <!-- Top Status Bar -->
+        <div class="w-full max-w-3xl flex flex-wrap items-center justify-between gap-3">
+            <span id="wakeLockStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border border-zinc-800 bg-zinc-950 text-zinc-400">
+                <span>🔒</span>
+                <span>Checking Wake Lock...</span>
+            </span>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="setNightstandColor('amber')" title="Warm Amber"
+                    class="w-6 h-6 rounded-full bg-amber-500/80 border border-amber-300/60 cursor-pointer"></button>
+                <button type="button" onclick="setNightstandColor('red')" title="Night-Vision Red"
+                    class="w-6 h-6 rounded-full bg-red-600/80 border border-red-400/60 cursor-pointer"></button>
+                <button type="button" onclick="setNightstandColor('indigo')" title="Soft Indigo"
+                    class="w-6 h-6 rounded-full bg-indigo-500/80 border border-indigo-300/60 cursor-pointer"></button>
+            </div>
+        </div>
+
+        <!-- Giant Dimmed Clock -->
+        <div id="nightstandClockWrap" class="text-center space-y-4 transition-opacity" style="color: #f59e0b; opacity: 0.55;">
+            <div id="nightstandClockDisplay" class="nightstand-clock-face font-mono text-6xl sm:text-8xl md:text-9xl font-extrabold tracking-tight">
+                12:00
+            </div>
+            <div id="nightstandDateDisplay" class="text-sm sm:text-lg font-medium opacity-80">
+                Wednesday, December 16
+            </div>
+            <div id="nightstandNextAlarmDisplay" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-current/30 text-xs sm:text-sm font-mono opacity-85">
+                ⏰ No Alarm Armed
+            </div>
+            <div id="nightstandSubStatus" class="text-xs font-mono opacity-65"></div>
+        </div>
+
+        <!-- Bottom Brightness & Exit Controls -->
+        <div class="w-full max-w-md flex flex-col sm:flex-row items-center justify-between gap-4">
+            <label class="flex items-center gap-2.5 text-xs text-zinc-400 w-full sm:w-auto">
+                <span>Dim</span>
+                <input type="range" id="nightstandBrightnessSlider" min="15" max="100" value="55" oninput="setNightstandBrightness(this.value)"
+                    class="flex-1 sm:w-32 accent-amber-500 cursor-pointer">
+                <span>Bright</span>
+            </label>
+            <button type="button" onclick="exitNightstandMode()"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition cursor-pointer">
+                Exit Nightstand
+            </button>
         </div>
     </div>
 
@@ -1137,9 +1431,12 @@
             volume: 0.85,
             aiCoachEnabled: true,
             aiCoachPersona: 'coach',
+            geminiApiKey: '',
             latestAiSpeech: 'Rise and shine! Time to crush your morning goals and protect your streak!',
             isGeneratingAiSpeech: false,
             customTtsText: 'Get up! Your bus leaves in 20 minutes and your parent will get an email!',
+            voiceMemoDataUrl: '',
+            voiceMemoDurationSec: 0,
             ttsVoiceURI: '',
             ttsPitch: 1.1,
             ttsRate: 1.1,
@@ -1169,6 +1466,11 @@
             lastDismissedAlarmObj: null,
             weatherBriefingEnabled: true,
             latestWeatherBriefing: null,
+            commuteEnabled: false,
+            commuteTime: '07:35',
+            commuteLabel: 'Bus / School Departure',
+            commuteActive: false,
+            commuteCompletedDate: '',
             checklistItems: [
                 { text: 'Brush teeth & wash face', done: false },
                 { text: 'Pack backpack & laptop/charger', done: false },
@@ -1186,10 +1488,16 @@
             dailyQuestsDate: '',
             dailyQuests: [],
             weeklyStats: [],
+            monthlyHistory: {},
             windDownEnabled: false,
             selectedBedtime24: '22:15:00',
             selectedBedtimeLabel: '10:15 PM (5 Cycles)',
             lastWindDownTriggeredDate: '',
+            nightstandColor: 'amber',
+            nightstandBrightness: 0.55,
+            powerNapActive: false,
+            powerNapEndTs: 0,
+            powerNapLabel: 'Power Nap',
             account: {
                 id: 'user_' + Math.random().toString(36).slice(2, 9),
                 username: 'EarlyBird',
@@ -1206,7 +1514,7 @@
                 { id: 'r1', username: 'Maya_Rises', squad: 'Morning Squad', avatar: '🦊', xp: 410, streak: 9, cheers: 14 },
                 { id: 'r2', username: 'Liam_6AM', squad: 'Track Team', avatar: '🦁', xp: 340, streak: 7, cheers: 11 },
                 { id: 'r3', username: 'Chloe_NoSnooze', squad: 'Morning Squad', avatar: '🐼', xp: 260, streak: 5, cheers: 8 },
-                { id: 'r4', username: 'Noah_AlarmPro', squad: ' honor Roll', avatar: '🤖', xp: 185, streak: 4, cheers: 6 },
+                { id: 'r4', username: 'Noah_AlarmPro', squad: 'Honor Roll', avatar: '🤖', xp: 185, streak: 4, cheers: 6 },
                 { id: 'r5', username: 'Zoe_Sleepyhead', squad: 'Night Owls', avatar: '🐨', xp: 95, streak: 1, cheers: 3 }
             ],
             leaderboardTab: 'xp',
@@ -1222,7 +1530,17 @@
             isTestingSound: false,
             ringLoopIntervalId: null,
             sunriseIntervalId: null,
-            currentMailtoPayload: null
+            currentMailtoPayload: null,
+            wakeLockSentinel: null,
+            nightstandOpen: false,
+            sleepSoundType: null,
+            sleepSoundEndTs: 0,
+            sleepSoundVolume: 0.35,
+            isRecordingMemo: false,
+            mediaRecorder: null,
+            memoAutoStopTimerId: null,
+            memoCountdownIntervalId: null,
+            voiceMemoAudioEl: null
         };
         window.state = state;
 
@@ -1241,11 +1559,14 @@
             bindFormInputs();
             renderDayChips();
             renderSavedAlarmsList();
+            syncVipSoundDropdownLocks();
+            updateVoiceMemoUI();
             renderStreakUI();
             updateAccountHeaderUI();
             renderDailyQuests();
             renderLeaderboard();
             renderWeeklyStats();
+            renderMonthlyHeatmap();
             renderBedtimeCycles();
             renderActivityLog();
             updateNextAlarmDisplay();
@@ -1272,6 +1593,25 @@
             state.currentAlarmSnoozed = false;
             state.isTestingSound = false;
             state.antiRelapseActive = false;
+            state.nightstandOpen = false;
+            state.wakeLockSentinel = null;
+            state.sleepSoundType = null;
+            state.sleepSoundEndTs = 0;
+            state.isRecordingMemo = false;
+
+            // Normalize old typo in saved rivalEntries
+            if (Array.isArray(state.rivalEntries)) {
+                state.rivalEntries.forEach(r => {
+                    if (r && typeof r.squad === 'string' && r.squad.trim().toLowerCase() === 'honor roll') {
+                        r.squad = 'Honor Roll';
+                    }
+                });
+            }
+
+            // Ensure monthlyHistory is an object
+            if (!state.monthlyHistory || typeof state.monthlyHistory !== 'object') {
+                state.monthlyHistory = {};
+            }
 
             // Hydrate form inputs
             const setVal = (id, val) => {
@@ -1294,6 +1634,8 @@
 
             setCheck('aiCoachEnabledCheckbox', state.aiCoachEnabled);
             setAiCoachPersona(state.aiCoachPersona || 'coach', true);
+            setVal('geminiApiKeyInput', state.geminiApiKey || '');
+            updateAiCoachModeBadge();
             const aiQuoteEl = document.getElementById('aiCoachPreviewQuote');
             if (aiQuoteEl && state.latestAiSpeech) {
                 aiQuoteEl.textContent = `"${state.latestAiSpeech}"`;
@@ -1319,6 +1661,10 @@
             setCheck('antiRelapseCheckbox', state.antiRelapseEnabled);
             setVal('antiRelapseDelaySelect', String(state.antiRelapseDelaySec || 300));
             setCheck('weatherBriefingCheckbox', state.weatherBriefingEnabled);
+            setCheck('commuteEnabledCheckbox', state.commuteEnabled);
+            setVal('commuteTimeInput', state.commuteTime || '07:35');
+            setVal('commuteLabelInput', state.commuteLabel || 'Bus / School Departure');
+            document.getElementById('commuteOptionsPanel')?.classList.toggle('hidden', !state.commuteEnabled);
 
             if (Array.isArray(state.checklistItems) && state.checklistItems.length >= 3) {
                 setVal('checklistItem1Input', state.checklistItems[0].text);
@@ -1351,8 +1697,11 @@
                     volume: state.volume,
                     aiCoachEnabled: state.aiCoachEnabled,
                     aiCoachPersona: state.aiCoachPersona,
+                    geminiApiKey: state.geminiApiKey,
                     latestAiSpeech: state.latestAiSpeech,
                     customTtsText: state.customTtsText,
+                    voiceMemoDataUrl: state.voiceMemoDataUrl,
+                    voiceMemoDurationSec: state.voiceMemoDurationSec,
                     ttsVoiceURI: state.ttsVoiceURI,
                     ttsPitch: state.ttsPitch,
                     ttsRate: state.ttsRate,
@@ -1370,6 +1719,9 @@
                     antiRelapseEnabled: state.antiRelapseEnabled,
                     antiRelapseDelaySec: state.antiRelapseDelaySec,
                     weatherBriefingEnabled: state.weatherBriefingEnabled,
+                    commuteEnabled: state.commuteEnabled,
+                    commuteTime: state.commuteTime,
+                    commuteLabel: state.commuteLabel,
                     checklistItems: state.checklistItems,
                     streakCount: state.streakCount,
                     bestStreak: state.bestStreak,
@@ -1382,10 +1734,16 @@
                     dailyQuestsDate: state.dailyQuestsDate,
                     dailyQuests: state.dailyQuests,
                     weeklyStats: state.weeklyStats,
+                    monthlyHistory: state.monthlyHistory,
                     windDownEnabled: state.windDownEnabled,
                     selectedBedtime24: state.selectedBedtime24,
                     selectedBedtimeLabel: state.selectedBedtimeLabel,
                     lastWindDownTriggeredDate: state.lastWindDownTriggeredDate,
+                    nightstandColor: state.nightstandColor,
+                    nightstandBrightness: state.nightstandBrightness,
+                    powerNapActive: state.powerNapActive,
+                    powerNapEndTs: state.powerNapEndTs,
+                    powerNapLabel: state.powerNapLabel,
                     account: state.account,
                     savedProfiles: state.savedProfiles,
                     rivalEntries: state.rivalEntries,
@@ -1393,7 +1751,7 @@
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
             } catch (e) {
-                console.warn('Could not persist settings:', e);
+                console.warn('Could not persist settings (quota limit reached?):', e);
             }
         }
 
@@ -1441,54 +1799,20 @@
                     saveSettings();
                 });
             }
-        }
 
-        function applyTheme(themeName) {
-            state.theme = themeName || 'midnight';
-            document.documentElement.setAttribute('data-theme', state.theme);
-            const sel = document.getElementById('themeSelect');
-            if (sel) sel.value = state.theme;
-            saveSettings();
-        }
-
-        function populateTtsVoices() {
-            const sel = document.getElementById('ttsVoiceSelect');
-            if (!sel || !('speechSynthesis' in window)) return;
-            const voices = window.speechSynthesis.getVoices();
-            if (!voices.length) return;
-            const current = state.ttsVoiceURI || sel.value;
-            sel.innerHTML = `<option value="">Default System Voice</option>` +
-                voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${v.lang})</option>`).join('');
-            sel.value = current;
-        }
-
-        // =========================================================================
-        // 3. ALARM SCHEDULER, PRESETS & CLOCK LOOP
-        // =========================================================================
-        function toggleDayChip(dayNum) {
-            const idx = state.selectedDays.indexOf(dayNum);
-            if (idx >= 0) {
-                state.selectedDays.splice(idx, 1);
-            } else {
-                state.selectedDays.push(dayNum);
+            const commuteCheck = document.getElementById('commuteEnabledCheckbox');
+            if (commuteCheck) {
+                commuteCheck.addEventListener('change', (e) => {
+                    state.commuteEnabled = e.target.checked;
+                    document.getElementById('commuteOptionsPanel')?.classList.toggle('hidden', !e.target.checked);
+                    saveSettings();
+                });
             }
-            renderDayChips();
-        }
 
-        function applyDayPreset(preset) {
-            if (preset === 'weekdays') state.selectedDays = [1, 2, 3, 4, 5];
-            else if (preset === 'weekend') state.selectedDays = [6, 0];
-            else state.selectedDays = [];
-            renderDayChips();
-        }
-
-        function renderDayChips() {
-            document.querySelectorAll('.day-chip').forEach(btn => {
-                const day = Number(btn.getAttribute('data-day'));
-                const active = state.selectedDays.includes(day);
-                btn.className = active
-                    ? 'day-chip py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-400 transition cursor-pointer'
-                    : 'day-chip py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 transition cursor-pointer';
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && state.nightstandOpen) {
+                    requestScreenWakeLock();
+                }
             });
         }
 
@@ -1557,6 +1881,17 @@
             state.antiRelapseEnabled = document.getElementById('antiRelapseCheckbox').checked;
             state.antiRelapseDelaySec = Number(document.getElementById('antiRelapseDelaySelect').value);
             state.weatherBriefingEnabled = document.getElementById('weatherBriefingCheckbox').checked;
+
+            state.commuteEnabled = document.getElementById('commuteEnabledCheckbox').checked;
+            state.commuteTime = document.getElementById('commuteTimeInput').value || '07:35';
+            state.commuteLabel = document.getElementById('commuteLabelInput').value.trim() || 'Bus / School Departure';
+
+            // Prevent arming an unowned VIP ringtone
+            if (state.soundType.startsWith('vip-') && !state.unlockedVipSounds.includes(state.soundType)) {
+                state.soundType = 'wakeup-shout';
+                document.getElementById('soundSelect').value = state.soundType;
+                showToast('🔒 That VIP sound is locked! Switched to default wake-up sound.', 'info');
+            }
 
             state.checklistItems = [
                 { text: document.getElementById('checklistItem1Input').value.trim() || 'Brush teeth & wash face', done: false },
@@ -1810,6 +2145,10 @@
 
             checkNightlyWindDown(now);
             updateShopRefreshCountdown(now);
+            updatePowerNapTick(now);
+            updateCommuteTick(now);
+            updateSleepSoundTick(now);
+            updateNightstandTick(now, next);
         }
 
         function formatTime24To12(time24) {
@@ -1913,6 +2252,8 @@
                 beep(587.33, 0, 0.14, 'triangle');
                 beep(880, 0.16, 0.18, 'triangle');
                 speakUtterance(state.latestAiSpeech || 'Rise and shine! Time to wake up!', 1.08, 1.08);
+            } else if (soundType === 'voice-memo') {
+                playRecordedVoiceMemoClip(volume);
             } else if (soundType === 'vip-drill-sergeant') {
                 beep(440, 0, 0.14, 'square');
                 beep(440, 0.18, 0.14, 'square');
@@ -1961,7 +2302,9 @@
 
             const loopMs = ['wakeup-shout', 'parent-countdown', 'custom-tts', 'ai-coach-roast', 'vip-drill-sergeant', 'vip-epic-orchestra', 'vip-ninja-gong', 'vip-space-launch', 'rooster', 'alien'].includes(soundType)
                 ? 4200
-                : 1800;
+                : soundType === 'voice-memo'
+                    ? Math.max(2500, ((state.voiceMemoDurationSec || 4) + 0.6) * 1000)
+                    : 1800;
 
             state.ringLoopIntervalId = setInterval(() => {
                 playTonePattern(soundType, state.isEscalated ? 1.0 : activeVol);
@@ -1976,6 +2319,12 @@
             if (state.sunriseIntervalId) {
                 clearInterval(state.sunriseIntervalId);
                 state.sunriseIntervalId = null;
+            }
+            if (state.voiceMemoAudioEl) {
+                try {
+                    state.voiceMemoAudioEl.pause();
+                    state.voiceMemoAudioEl.currentTime = 0;
+                } catch (e) {}
             }
             const overlay = document.getElementById('sunriseOverlay');
             if (overlay) overlay.style.opacity = '0';
@@ -2003,9 +2352,156 @@
                 showToast('Unlock this VIP ringtone in the XP Shop first!', 'info');
                 return;
             }
+            if (selected === 'voice-memo' && !state.voiceMemoDataUrl) {
+                showToast('Record a voice memo in Advanced Options first!', 'info');
+                return;
+            }
             state.isTestingSound = true;
             document.getElementById('testSoundBtn').textContent = 'Stop';
             startAlarmAudioLoop(selected, state.volume);
+        }
+
+        function syncVipSoundDropdownLocks() {
+            const sel = document.getElementById('soundSelect');
+            if (!sel) return;
+            sel.querySelectorAll('option[value^="vip-"]').forEach(opt => {
+                const owned = (state.unlockedVipSounds || []).includes(opt.value);
+                const baseLabel = opt.getAttribute('data-vip-label') || opt.textContent.replace(/^[🔒👑]\s*/, '');
+                opt.disabled = !owned;
+                opt.textContent = owned ? `👑 ${baseLabel}` : `🔒 ${baseLabel} (XP Shop)`;
+            });
+            if (sel.value.startsWith('vip-') && !(state.unlockedVipSounds || []).includes(sel.value)) {
+                sel.value = 'wakeup-shout';
+                state.soundType = 'wakeup-shout';
+            }
+        }
+
+        // =========================================================================
+        // 4B. VOICE MEMO ALARM RECORDER (Microphone API)
+        // =========================================================================
+        function updateVoiceMemoUI() {
+            const badge = document.getElementById('voiceMemoStatusBadge');
+            const previewBtn = document.getElementById('previewMemoBtn');
+            const delBtn = document.getElementById('deleteMemoBtn');
+            const recLbl = document.getElementById('recordMemoBtnLabel');
+            const hasClip = Boolean(state.voiceMemoDataUrl);
+
+            if (badge) {
+                if (state.isRecordingMemo) {
+                    badge.textContent = 'Recording...';
+                    badge.className = 'text-[10px] font-mono text-rose-400 font-bold rec-blink';
+                } else if (hasClip) {
+                    badge.textContent = `Saved (${state.voiceMemoDurationSec || 5}s clip)`;
+                    badge.className = 'text-[10px] font-mono text-emerald-400';
+                } else {
+                    badge.textContent = 'No clip saved';
+                    badge.className = 'text-[10px] font-mono text-slate-400';
+                }
+            }
+            if (previewBtn) previewBtn.disabled = !hasClip || state.isRecordingMemo;
+            if (delBtn) delBtn.disabled = !hasClip || state.isRecordingMemo;
+            if (recLbl && !state.isRecordingMemo) recLbl.textContent = hasClip ? 'Re-Record 5s' : 'Record 5s Clip';
+        }
+
+        async function toggleVoiceMemoRecording() {
+            if (state.isRecordingMemo && state.mediaRecorder) {
+                try { state.mediaRecorder.stop(); } catch (e) {}
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                showToast('Microphone recording is not supported in this browser.', 'error');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+                const mimeType = preferredTypes.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+                const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+                const chunks = [];
+                const startedAt = Date.now();
+
+                state.mediaRecorder = recorder;
+                state.isRecordingMemo = true;
+                let secsLeft = 5;
+                const recLbl = document.getElementById('recordMemoBtnLabel');
+                if (recLbl) recLbl.textContent = `Stop (${secsLeft}s)`;
+                updateVoiceMemoUI();
+
+                recorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+                };
+
+                recorder.onstop = () => {
+                    clearTimeout(state.memoAutoStopTimerId);
+                    clearInterval(state.memoCountdownIntervalId);
+                    stream.getTracks().forEach(t => t.stop());
+                    state.isRecordingMemo = false;
+
+                    const duration = Math.max(1, Math.min(5, Math.round((Date.now() - startedAt) / 1000)));
+                    const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        state.voiceMemoDataUrl = reader.result || '';
+                        state.voiceMemoDurationSec = duration;
+                        state.soundType = 'voice-memo';
+                        const sel = document.getElementById('soundSelect');
+                        if (sel) sel.value = 'voice-memo';
+                        saveSettings();
+                        updateVoiceMemoUI();
+                        showToast(`🎤 Saved ${duration}s voice memo alarm!`, 'success');
+                        addLogEntry('INFO', `Recorded ${duration}s custom voice memo alarm.`);
+                    };
+                    reader.readAsDataURL(blob);
+                };
+
+                recorder.start();
+                state.memoCountdownIntervalId = setInterval(() => {
+                    secsLeft = Math.max(0, secsLeft - 1);
+                    if (recLbl) recLbl.textContent = `Stop (${secsLeft}s)`;
+                }, 1000);
+                state.memoAutoStopTimerId = setTimeout(() => {
+                    if (recorder.state === 'recording') recorder.stop();
+                }, 5000);
+            } catch (e) {
+                state.isRecordingMemo = false;
+                updateVoiceMemoUI();
+                showToast('Microphone access denied or unavailable.', 'error');
+            }
+        }
+
+        function playRecordedVoiceMemoClip(vol = 0.85) {
+            if (!state.voiceMemoDataUrl) {
+                playTonePattern('harmonic-chime', vol);
+                return;
+            }
+            try {
+                if (!state.voiceMemoAudioEl) {
+                    state.voiceMemoAudioEl = new Audio();
+                }
+                state.voiceMemoAudioEl.src = state.voiceMemoDataUrl;
+                state.voiceMemoAudioEl.volume = Math.min(1, Math.max(0.1, vol));
+                state.voiceMemoAudioEl.currentTime = 0;
+                state.voiceMemoAudioEl.play().catch(() => {});
+            } catch (e) {}
+        }
+
+        function previewVoiceMemo() {
+            if (!state.voiceMemoDataUrl) return;
+            playRecordedVoiceMemoClip(state.volume || 0.85);
+            showToast('▶ Playing saved voice memo...', 'info');
+        }
+
+        function deleteVoiceMemo() {
+            state.voiceMemoDataUrl = '';
+            state.voiceMemoDurationSec = 0;
+            if (state.soundType === 'voice-memo') {
+                state.soundType = 'wakeup-shout';
+                const sel = document.getElementById('soundSelect');
+                if (sel) sel.value = state.soundType;
+            }
+            saveSettings();
+            updateVoiceMemoUI();
+            showToast('Voice memo removed.', 'info');
         }
 
         function pickRandomFunnySound() {
@@ -2049,6 +2545,25 @@
             }
         }
 
+        function saveGeminiApiKey(rawKey) {
+            state.geminiApiKey = (rawKey || '').trim();
+            saveSettings();
+            updateAiCoachModeBadge();
+            showToast(state.geminiApiKey ? '🤖 Live Gemini API key saved locally!' : 'Switched back to smart built-in lines.', 'info');
+        }
+
+        function updateAiCoachModeBadge() {
+            const badge = document.getElementById('aiCoachModeBadge');
+            if (!badge) return;
+            if (state.geminiApiKey) {
+                badge.textContent = '✨ Live Gemini API';
+                badge.className = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 shrink-0 text-center';
+            } else {
+                badge.textContent = 'Smart Built-In';
+                badge.className = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-700 shrink-0 text-center';
+            }
+        }
+
         async function generateAndSpeakAiMorningSpeech(speakNow = false) {
             if (state.isGeneratingAiSpeech) return;
             state.isGeneratingAiSpeech = true;
@@ -2075,13 +2590,13 @@
                 : coachFallbacks[Math.floor(Math.random() * coachFallbacks.length)];
 
             try {
-                const apiKey = "";
+                const apiKey = (state.geminiApiKey || '').trim();
                 if (apiKey) {
                     const prompt = isRoast
                         ? `Write a funny, PG-rated 2-sentence morning wake-up roast for ${name} whose alarm "${label}" is ringing. Streak: ${streak} days. Weather: ${weather}.`
                         : `Write an energetic, encouraging 2-sentence morning hype speech for ${name} whose alarm "${label}" is ringing. Streak: ${streak} days. Weather: ${weather}.`;
 
-                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -2090,23 +2605,27 @@
                         const data = await resp.json();
                         const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
                         if (candidate) line = candidate.replace(/^["']|["']$/g, '');
+                    } else {
+                        showToast('Gemini API key returned an error—using built-in morning line.', 'error');
                     }
                 }
             } catch (e) {}
 
             state.latestAiSpeech = line;
             state.isGeneratingAiSpeech = false;
-            saveSettings();
 
             const previewQuote = document.getElementById('aiCoachPreviewQuote');
-            const awakeQuote = document.getElementById('awakeAiCoachSpeechText');
-            const awakeHeader = document.getElementById('awakeAiCoachHeaderLabel');
             if (previewQuote) previewQuote.textContent = `"${line}"`;
+            const awakeQuote = document.getElementById('awakeAiCoachSpeechText');
             if (awakeQuote) awakeQuote.textContent = `"${line}"`;
-            if (awakeHeader) awakeHeader.textContent = isRoast ? '😈 AI Morning Roast' : '🤖 AI Morning Hype Coach';
+            const awakeHeader = document.getElementById('awakeAiCoachHeaderLabel');
+            if (awakeHeader) {
+                awakeHeader.textContent = isRoast ? '😈 AI Morning Roast' : '🤖 AI Morning Hype Coach';
+            }
 
+            saveSettings();
             if (speakNow) {
-                speakUtterance(line, isRoast ? 1.15 : 1.05, 1.08);
+                speakUtterance(line, 1.08, 1.08);
             }
         }
 
@@ -2142,7 +2661,7 @@
             state.graceRemainingSec = state.escalationGraceSeconds || 120;
 
             const soundToPlay = alarmObj.soundType || state.soundType || 'wakeup-shout';
-            if (soundToPlay === 'ai-coach-roast' || state.aiCoachEnabled) {
+            if (!alarmObj.isPowerNap && (soundToPlay === 'ai-coach-roast' || state.aiCoachEnabled)) {
                 generateAndSpeakAiMorningSpeech(soundToPlay === 'ai-coach-roast');
             }
             startAlarmAudioLoop(soundToPlay, state.volume);
@@ -2151,41 +2670,55 @@
             const modal = document.getElementById('ringingModal');
             const card = document.getElementById('ringingModalCard');
             card.className = 'max-w-lg w-full rounded-3xl bg-slate-900 border-2 border-rose-500/70 shadow-2xl p-6 sm:p-8 text-center space-y-5 ringing-pulse';
-            document.getElementById('ringingBadgeText').textContent = 'Alarm Ringing Now';
+            document.getElementById('ringingBadgeText').textContent = alarmObj.isPowerNap ? '⚡ Power-Nap Complete!' : 'Alarm Ringing Now';
             document.getElementById('ringingAlarmLabel').textContent = alarmObj.label || 'Morning Wake-Up';
             document.getElementById('ringingTimeSubtext').textContent = `Triggered at ${formatTime12Hour(new Date(), true)}`;
-            document.getElementById('modalParentEmailDisplay').textContent = state.parentEmail || 'Not configured';
+            document.getElementById('modalParentEmailDisplay').textContent = alarmObj.isPowerNap ? 'Skipped (Power-Nap)' : (state.parentEmail || 'Not configured');
 
             const mailHref = buildParentMailtoHref(alarmObj, false);
             const emailLink = document.getElementById('sendParentEmailLink');
             emailLink.href = mailHref;
 
-            if (state.autoMailto && state.parentEmail) {
+            if (!alarmObj.isPowerNap && state.autoMailto && state.parentEmail) {
                 try { window.open(mailHref, '_blank'); } catch (e) {}
             }
 
             // Alexa webhook trigger
             const alexaPill = document.getElementById('modalAlexaStatusPill');
-            if (state.alexaWebhookUrl && state.alexaAutoTrigger) {
+            if (!alarmObj.isPowerNap && state.alexaWebhookUrl && state.alexaAutoTrigger) {
                 alexaPill.textContent = 'Alexa: Triggered ✓';
                 alexaPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300';
                 dispatchAlexaWebhook(true);
             } else {
-                alexaPill.textContent = state.alexaWebhookUrl ? 'Alexa: Manual' : 'Alexa: Not Set';
+                alexaPill.textContent = alarmObj.isPowerNap ? 'Power-Nap Mode' : (state.alexaWebhookUrl ? 'Alexa: Manual' : 'Alexa: Not Set');
                 alexaPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400';
             }
 
-            sendDesktopNotification(`⏰ ${alarmObj.label}`, `Your GuardianWake alarm is ringing! Parent email alert prepared.`);
+            sendDesktopNotification(
+                alarmObj.isPowerNap ? `⚡ ${alarmObj.label}` : `⏰ ${alarmObj.label}`,
+                alarmObj.isPowerNap ? 'Your power nap is over—time to stretch!' : 'Your GuardianWake alarm is ringing! Parent email alert prepared.'
+            );
 
-            // Setup optional locks
-            setupBrainChallenge();
-            setupSecretWordLock();
+            // Setup optional locks (bypassed for quick power-naps)
+            if (alarmObj.isPowerNap) {
+                state.brainChallengeCompleted = true;
+                state.secretWordCompleted = true;
+                document.getElementById('modalBrainChallengeBox')?.classList.add('hidden');
+                document.getElementById('modalSecretWordBox')?.classList.add('hidden');
+                document.getElementById('escalationTrackerBar')?.classList.add('hidden');
+            } else {
+                document.getElementById('escalationTrackerBar')?.classList.remove('hidden');
+                setupBrainChallenge();
+                setupSecretWordLock();
+            }
             updateRingingDismissLockState();
             updateSnoozeButtonUI();
-            startEscalationTimer();
+            if (!alarmObj.isPowerNap) {
+                startEscalationTimer();
+            }
 
             modal.classList.remove('hidden');
-            addLogEntry('TRIGGERED', `Alarm "${alarmObj.label}" rang! Prepared alert for ${state.parentEmail || 'parent'}.`);
+            addLogEntry('TRIGGERED', alarmObj.isPowerNap ? `Power-Nap "${alarmObj.label}" finished!` : `Alarm "${alarmObj.label}" rang! Prepared alert for ${state.parentEmail || 'parent'}.`);
         }
 
         function startEscalationTimer() {
@@ -2375,10 +2908,17 @@
         function dismissAlarm() {
             if (!state.brainChallengeCompleted || !state.secretWordCompleted) return;
 
+            const wasPowerNap = Boolean(state.activeRingingAlarm?.isPowerNap);
             stopAlarmAudioAndSpeech();
             if (state.graceIntervalId) clearInterval(state.graceIntervalId);
             document.getElementById('ringingModal').classList.add('hidden');
             state.alarmRinging = false;
+
+            if (wasPowerNap) {
+                awardUserXp(15, 'Finished Power-Nap on time');
+                showToast('⚡ Hope that nap felt great! +15 XP (Saved alarms & streak untouched)', 'success');
+                return;
+            }
 
             const todayKey = getLocalDateKey(new Date());
             const cleanWake = !state.currentAlarmSnoozed && !state.isEscalated;
@@ -2449,6 +2989,10 @@
                 startAntiRelapseCheckIn(state.activeRingingAlarm);
             } else {
                 document.getElementById('awakeAntiRelapsePill').classList.add('hidden');
+            }
+
+            if (state.commuteEnabled) {
+                activateCommuteCountdown(false);
             }
 
             document.getElementById('awakeFollowUpModal').classList.remove('hidden');
@@ -2715,6 +3259,24 @@
         // =========================================================================
         // 6. USER ACCOUNT & MULTIPLAYER SQUAD LEADERBOARD
         // =========================================================================
+        function getLeagueTierInfo(xp = 0) {
+            if (xp >= 1000) return { name: 'Diamond', icon: '💎', badgeClass: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40', nextText: 'Max League Tier!' };
+            if (xp >= 500) return { name: 'Gold', icon: '🥇', badgeClass: 'bg-yellow-500/20 text-yellow-200 border-yellow-400/40', nextText: `${1000 - xp} XP to Diamond` };
+            if (xp >= 250) return { name: 'Silver', icon: '🥈', badgeClass: 'bg-slate-300/20 text-slate-200 border-slate-300/40', nextText: `${500 - xp} XP to Gold` };
+            return { name: 'Bronze', icon: '🥉', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/35', nextText: `${250 - xp} XP to Silver` };
+        }
+
+        function updateLeagueTierUI() {
+            const tier = getLeagueTierInfo(state.account?.xp || 0);
+            const badge = document.getElementById('leagueTierBadge');
+            const progress = document.getElementById('leagueTierProgressText');
+            if (badge) {
+                badge.textContent = `${tier.icon} ${tier.name} League`;
+                badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${tier.badgeClass}`;
+            }
+            if (progress) progress.textContent = tier.nextText;
+        }
+
         function updateAccountHeaderUI() {
             const avEl = document.getElementById('headerAvatarEmoji');
             const nameEl = document.getElementById('headerUsernameText');
@@ -2732,6 +3294,7 @@
                     ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
                     : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700';
             }
+            updateLeagueTierUI();
         }
 
         function awardUserXp(delta, reason = '') {
@@ -2847,12 +3410,42 @@
             }
 
             const countLbl = document.getElementById('leaderboardPlayerCountLabel');
-            if (countLbl) countLbl.textContent = `${entries.length} competitor(s) • Top 3 promote!`;
+            const myRankIdx = entries.findIndex(e => e.isMe);
+            const demotionStartIdx = entries.length >= 5 ? entries.length - 2 : (entries.length === 4 ? 3 : -1);
+            if (countLbl) {
+                const zoneLabel = myRankIdx >= 0 && myRankIdx < 3
+                    ? 'You are in the ▲ Promotion Zone!'
+                    : (demotionStartIdx >= 0 && myRankIdx >= demotionStartIdx)
+                        ? 'Careful: ▼ Demotion Zone!'
+                        : `${entries.length} competitor(s)`;
+                countLbl.textContent = zoneLabel;
+            }
 
-            container.innerHTML = entries.map((p, idx) => {
+            let html = '';
+            if (entries.length >= 2) {
+                html += `<div class="flex items-center gap-2 px-1 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+                    <span>▲ Promotion Zone (Top 3)</span>
+                    <span class="flex-1 h-px bg-emerald-500/30"></span>
+                </div>`;
+            }
+
+            entries.forEach((p, idx) => {
+                if (idx === 3 && entries.length > 3) {
+                    html += `<div class="flex items-center gap-2 px-1 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <span>Safe Zone</span>
+                        <span class="flex-1 h-px bg-slate-700/60"></span>
+                    </div>`;
+                }
+                if (demotionStartIdx >= 0 && idx === demotionStartIdx) {
+                    html += `<div class="flex items-center gap-2 px-1 pt-1.5 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-rose-400">
+                        <span>▼ Demotion Zone</span>
+                        <span class="flex-1 h-px bg-rose-500/35"></span>
+                    </div>`;
+                }
+
                 const rank = idx + 1;
                 const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-                return `
+                html += `
                     <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs border ${
                         p.isMe ? 'bg-indigo-600/20 border-indigo-400/50' : 'bg-slate-950/90 border-slate-800'
                     }">
@@ -2877,7 +3470,8 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+            });
+            container.innerHTML = html;
         }
 
         function saveUserAccount() {
@@ -3256,6 +3850,7 @@
             } else if (item.type === 'sound') {
                 if (state.unlockedVipSounds.includes(item.value)) return;
                 state.unlockedVipSounds.push(item.value);
+                syncVipSoundDropdownLocks();
                 awardUserXp(-item.cost, `Purchased ${item.title}`);
                 showToast(`🎉 Unlocked ${item.title}!`, 'success');
             } else if (item.type === 'avatar') {
@@ -3271,32 +3866,60 @@
         }
 
         // =========================================================================
-        // 8. WEEKLY REPORT CARD & SMART BEDTIME CYCLE CALCULATOR
+        // 8. WEEKLY REPORT CARD, 30-DAY HEATMAP, SLEEP SOUNDS & BEDTIME
         // =========================================================================
         function initWeeklyStats() {
-            if (Array.isArray(state.weeklyStats) && state.weeklyStats.length === 7) return;
-            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-            state.weeklyStats = days.map((day, idx) => ({
-                day,
-                status: idx < 5 ? 'ontime' : 'pending',
-                wakeTime: '06:55 AM',
-                snoozes: 0
-            }));
+            if (!Array.isArray(state.weeklyStats) || state.weeklyStats.length !== 7) {
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                state.weeklyStats = days.map((day, idx) => ({
+                    day,
+                    status: idx < 5 ? 'ontime' : 'pending',
+                    wakeTime: idx < 5 ? '06:55 AM' : '',
+                    snoozes: 0
+                }));
+            }
+            if (!state.monthlyHistory || typeof state.monthlyHistory !== 'object') {
+                state.monthlyHistory = {};
+            }
             saveSettings();
         }
 
         function recordTodayWakeStat(status, xpDelta, snoozes) {
             initWeeklyStats();
+            const now = new Date();
             const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-            const todayLabel = dayNames[new Date().getDay()];
+            const todayLabel = dayNames[now.getDay()];
             const entry = state.weeklyStats.find(d => d.day === todayLabel);
             if (entry) {
                 entry.status = status;
-                entry.wakeTime = formatTime12Hour(new Date(), false);
+                entry.wakeTime = formatTime12Hour(now, false);
                 entry.snoozes = snoozes;
             }
+            state.monthlyHistory[getLocalDateKey(now)] = status;
             saveSettings();
             renderWeeklyStats();
+            renderMonthlyHeatmap();
+        }
+
+        function parseWakeTimeToMinutes(str) {
+            if (!str || typeof str !== 'string') return null;
+            const m = str.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!m) return null;
+            let h = Number(m[1]);
+            const mins = Number(m[2]);
+            const ampm = m[3].toUpperCase();
+            if (ampm === 'PM' && h < 12) h += 12;
+            if (ampm === 'AM' && h === 12) h = 0;
+            return h * 60 + mins;
+        }
+
+        function formatMinutesToTime12(totalMins) {
+            const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+            const h = Math.floor(wrapped / 60);
+            const m = wrapped % 60;
+            const d = new Date();
+            d.setHours(h, m, 0, 0);
+            return formatTime12Hour(d, false);
         }
 
         function renderWeeklyStats() {
@@ -3306,9 +3929,18 @@
             const onTimeCount = completed.filter(d => d.status === 'ontime').length;
             const rate = completed.length ? Math.round((onTimeCount / completed.length) * 100) : 100;
 
+            const wakeMinsArr = completed
+                .map(d => parseWakeTimeToMinutes(d.wakeTime))
+                .filter(v => typeof v === 'number');
+            const avgWakeStr = wakeMinsArr.length
+                ? formatMinutesToTime12(wakeMinsArr.reduce((a, b) => a + b, 0) / wakeMinsArr.length)
+                : '--:--';
+
             const rateEl = document.getElementById('statOnTimeRate');
+            const avgEl = document.getElementById('statAvgWakeTime');
             const gradeEl = document.getElementById('weeklyGradeBadge');
             if (rateEl) rateEl.textContent = `${rate}%`;
+            if (avgEl) avgEl.textContent = avgWakeStr;
             if (gradeEl) {
                 const grade = rate >= 90 ? 'A+' : rate >= 80 ? 'A' : rate >= 70 ? 'B' : 'C';
                 gradeEl.textContent = `Grade: ${grade}`;
@@ -3318,7 +3950,7 @@
                 const heightCls = d.status === 'ontime' ? 'h-24 bg-emerald-500' : d.status === 'snoozed' ? 'h-14 bg-amber-500' : d.status === 'escalated' ? 'h-8 bg-rose-500' : 'h-6 bg-slate-800';
                 return `
                     <div class="flex flex-col items-center gap-1">
-                        <div class="w-full rounded-t-lg transition-all ${heightCls}" title="${d.day}: ${d.status}"></div>
+                        <div class="w-full rounded-t-lg transition-all ${heightCls}" title="${d.day}: ${d.status}${d.wakeTime ? ' (' + d.wakeTime + ')' : ''}"></div>
                         <span class="text-[10px] font-mono text-slate-400">${d.day}</span>
                     </div>
                 `;
@@ -3327,29 +3959,44 @@
             const reportBtn = document.getElementById('sendWeeklyReportBtn');
             if (reportBtn) {
                 const subject = `📊 GuardianWake Weekly Wake-Up Report (${state.account.username})`;
-                const body = `Hello!\n\nHere is ${state.account.username}'s Weekly Wake-Up Summary:\n• On-Time Rate: ${rate}%\n• Current Streak: ${state.streakCount} day(s)\n• League XP: ${state.account.xp} XP\n\nSent via GuardianWake.`;
+                const body = `Hello!\n\nHere is ${state.account.username}'s Weekly Wake-Up Summary:\n• On-Time Rate: ${rate}%\n• Avg Wake-Up Time: ${avgWakeStr}\n• Current Streak: ${state.streakCount} day(s)\n• League XP: ${state.account.xp} XP\n\nSent via GuardianWake.`;
                 reportBtn.href = `mailto:${encodeURIComponent(state.parentEmail || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
             }
         }
 
-        function recordWeeklyReportSent() {
-            addLogEntry('EMAIL', `Prepared weekly wake-up report card for ${state.parentEmail || 'parent'}.`);
-        }
+        function renderMonthlyHeatmap() {
+            const grid = document.getElementById('monthlyHeatmapGrid');
+            if (!grid) return;
+            const today = new Date();
+            const todayKey = getLocalDateKey(today);
+            const cells = [];
 
-        function copyWeeklyReportCard() {
-            const area = document.getElementById('hiddenClipboardArea');
-            area.value = `GuardianWake Weekly Report (${state.account.username}) • Streak: ${state.streakCount} days • XP: ${state.account.xp}`;
-            area.classList.remove('sr-only');
-            area.select();
-            try {
-                document.execCommand('copy');
-                showToast('Copied weekly report summary!', 'success');
-            } catch (e) {}
-            area.classList.add('sr-only');
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const key = getLocalDateKey(d);
+                const status = state.monthlyHistory[key] || 'none';
+                const colorCls = status === 'ontime'
+                    ? 'bg-emerald-500/85 text-emerald-950'
+                    : status === 'snoozed'
+                        ? 'bg-amber-500/85 text-amber-950'
+                        : status === 'escalated'
+                            ? 'bg-rose-500/85 text-white'
+                            : 'bg-slate-800/80 text-slate-500';
+                const ringCls = key === todayKey ? 'ring-2 ring-indigo-400' : '';
+                cells.push(`
+                    <div class="h-6 rounded-md flex items-center justify-center text-[9px] font-mono font-bold ${colorCls} ${ringCls}"
+                        title="${key}: ${status === 'none' ? 'No record' : status}">
+                        ${d.getDate()}
+                    </div>
+                `);
+            }
+            grid.innerHTML = cells.join('');
         }
 
         function openStatsBedtimeModal() {
             renderWeeklyStats();
+            renderMonthlyHeatmap();
             syncBedtimeWithNextAlarm();
             document.getElementById('statsBedtimeModal').classList.remove('hidden');
         }
@@ -3420,7 +4067,7 @@
 
         function checkNightlyWindDown(now) {
             if (!state.windDownEnabled || !state.selectedBedtime24) return;
-            const today = now.toISOString().slice(0, 10);
+            const today = getLocalDateKey(now);
             if (state.lastWindDownTriggeredDate === today) return;
             const hm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
             if (hm === state.selectedBedtime24.slice(0, 5) && now.getSeconds() === 0) {
@@ -3432,51 +4079,624 @@
         }
 
         // =========================================================================
-        // 9. ACTIVITY LOG & HELPERS
+        // 8B. NIGHTSTAND MODE, WAKE LOCK, SLEEP SOUNDS, POWER-NAP, COMMUTE & BACKUP
         // =========================================================================
-        function addLogEntry(type, message) {
-            state.activityLog.unshift({
-                time: formatTime12Hour(new Date(), true),
-                type,
-                message
+        async function requestScreenWakeLock() {
+            const badge = document.getElementById('wakeLockStatusBadge');
+            if (!('wakeLock' in navigator)) {
+                if (badge) badge.innerHTML = '<span>🌙</span><span>Keep-Awake: Browser Unsupported</span>';
+                return;
+            }
+            try {
+                if (state.wakeLockSentinel) {
+                    try { await state.wakeLockSentinel.release(); } catch (e) {}
+                }
+                state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+                if (badge) {
+                    badge.innerHTML = '<span class="text-emerald-400">🔒</span><span class="text-emerald-300">Screen Wake Lock Active</span>';
+                }
+                state.wakeLockSentinel.addEventListener('release', () => {
+                    if (state.nightstandOpen && badge) {
+                        badge.innerHTML = '<span>🌙</span><span>Wake Lock Released</span>';
+                    }
+                });
+            } catch (e) {
+                if (badge) badge.innerHTML = '<span>🌙</span><span>Wake Lock Unavailable</span>';
+            }
+        }
+
+        async function enterNightstandMode() {
+            state.nightstandOpen = true;
+            setNightstandColor(state.nightstandColor || 'amber');
+            const brPct = Math.round((state.nightstandBrightness || 0.55) * 100);
+            const slider = document.getElementById('nightstandBrightnessSlider');
+            if (slider) slider.value = String(brPct);
+            setNightstandBrightness(brPct);
+
+            document.getElementById('nightstandOverlay')?.classList.remove('hidden');
+            updateNightstandTick(new Date(), getNextUpcomingAlarm());
+            await requestScreenWakeLock();
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+        }
+
+        async function exitNightstandMode() {
+            state.nightstandOpen = false;
+            document.getElementById('nightstandOverlay')?.classList.add('hidden');
+            if (state.wakeLockSentinel) {
+                try { await state.wakeLockSentinel.release(); } catch (e) {}
+                state.wakeLockSentinel = null;
+            }
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function setNightstandColor(colorKey) {
+            state.nightstandColor = colorKey || 'amber';
+            const hexMap = { amber: '#f59e0b', red: '#ef4444', indigo: '#818cf8' };
+            const wrap = document.getElementById('nightstandClockWrap');
+            if (wrap) wrap.style.color = hexMap[state.nightstandColor] || hexMap.amber;
+            saveSettings();
+        }
+
+        function setNightstandBrightness(pctVal) {
+            const br = Math.min(1, Math.max(0.15, Number(pctVal) / 100));
+            state.nightstandBrightness = br;
+            const wrap = document.getElementById('nightstandClockWrap');
+            if (wrap) wrap.style.opacity = String(br);
+            saveSettings();
+        }
+
+        function updateNightstandTick(now, nextAlarm) {
+            if (!state.nightstandOpen) return;
+            const clk = document.getElementById('nightstandClockDisplay');
+            const dt = document.getElementById('nightstandDateDisplay');
+            const na = document.getElementById('nightstandNextAlarmDisplay');
+            const sub = document.getElementById('nightstandSubStatus');
+
+            let h = now.getHours();
+            const m = pad2(now.getMinutes());
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            if (clk) clk.textContent = `${h}:${m} ${ampm}`;
+            if (dt) dt.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+            if (na) {
+                na.textContent = nextAlarm
+                    ? `⏰ ${formatTime24To12(nextAlarm.time24)} • ${nextAlarm.label}`
+                    : '⏰ No Alarm Armed';
+            }
+            if (sub) {
+                const parts = [];
+                if (state.powerNapActive) parts.push(`⚡ Nap: ${formatDurationHHMMSS(Math.max(0, state.powerNapEndTs - now.getTime()))}`);
+                if (state.sleepSoundType) parts.push(`🎵 Sleep Sound On`);
+                sub.textContent = parts.join(' • ');
+            }
+        }
+
+        // Synthesized Ambient Sleep Sounds (Rain, Brown Noise, Ocean Waves)
+        let sleepNoiseNodes = null;
+
+        function startSleepSound(type) {
+            stopSleepSound(false);
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const bufferSize = ctx.sampleRate * 3;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            if (type === 'rain') {
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * 0.55;
+                }
+            } else {
+                let lastOut = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    lastOut = (lastOut + 0.02 * white) / 1.02;
+                    data[i] = lastOut * 3.2;
+                }
+            }
+
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+
+            const filter = ctx.createBiquadFilter();
+            const masterGain = ctx.createGain();
+            let lfo = null;
+            let lfoGain = null;
+
+            if (type === 'rain') {
+                filter.type = 'bandpass';
+                filter.frequency.value = 1150;
+                filter.Q.value = 0.5;
+            } else if (type === 'brown') {
+                filter.type = 'lowpass';
+                filter.frequency.value = 260;
+            } else {
+                // ocean waves
+                filter.type = 'lowpass';
+                filter.frequency.value = 340;
+                lfo = ctx.createOscillator();
+                lfoGain = ctx.createGain();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.11;
+                lfoGain.gain.value = 180;
+                lfo.connect(lfoGain);
+                lfoGain.connect(filter.frequency);
+                lfo.start();
+            }
+
+            const targetGain = Math.min(0.8, Math.max(0.03, (state.sleepSoundVolume || 0.35) * 0.45));
+            masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+            masterGain.gain.exponentialRampToValueAtTime(targetGain, ctx.currentTime + 0.8);
+
+            source.connect(filter);
+            filter.connect(masterGain);
+            masterGain.connect(ctx.destination);
+            source.start();
+
+            sleepNoiseNodes = { source, filter, masterGain, lfo, lfoGain };
+            state.sleepSoundType = type;
+
+            const mins = Number(document.getElementById('sleepTimerMinutesSelect')?.value || 0);
+            state.sleepSoundEndTs = mins > 0 ? Date.now() + mins * 60 * 1000 : 0;
+
+            const names = { rain: ['🌧️', 'Soft Rain'], brown: ['🌫️', 'Brown Noise'], ocean: ['🌊', 'Ocean Waves'] };
+            document.getElementById('sleepSoundActiveIcon').textContent = names[type][0];
+            document.getElementById('sleepSoundActiveLabel').textContent = `${names[type][1]} Playing`;
+            document.getElementById('sleepSoundActiveBanner')?.classList.remove('hidden');
+            document.querySelectorAll('.sleep-sound-btn').forEach(btn => {
+                const active = btn.getAttribute('data-sleep-sound') === type;
+                btn.className = active
+                    ? 'sleep-sound-btn py-2 px-2 rounded-xl bg-violet-600/30 border border-violet-400 text-white font-bold text-[11px] transition cursor-pointer'
+                    : 'sleep-sound-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-[11px] transition cursor-pointer';
             });
-            state.activityLog = state.activityLog.slice(0, 40);
+            showToast(`${names[type][0]} ${names[type][1]} started${mins > 0 ? ` (${mins}m timer)` : ''}.`, 'info');
+        }
+
+        function setSleepSoundVolume(pctVal) {
+            state.sleepSoundVolume = Math.min(1, Math.max(0.05, Number(pctVal) / 100));
+            if (sleepNoiseNodes && sharedAudioCtx) {
+                const targetGain = state.sleepSoundVolume * 0.45;
+                sleepNoiseNodes.masterGain.gain.setTargetAtTime(targetGain, sharedAudioCtx.currentTime, 0.08);
+            }
+        }
+
+        function stopSleepSound(showMsg = true) {
+            if (sleepNoiseNodes) {
+                const nodes = sleepNoiseNodes;
+                sleepNoiseNodes = null;
+                try {
+                    if (sharedAudioCtx) {
+                        nodes.masterGain.gain.setTargetAtTime(0.0001, sharedAudioCtx.currentTime, 0.15);
+                    }
+                    setTimeout(() => {
+                        try { nodes.source.stop(); } catch (e) {}
+                        try { if (nodes.lfo) nodes.lfo.stop(); } catch (e) {}
+                        try { nodes.source.disconnect(); } catch (e) {}
+                    }, 350);
+                } catch (e) {}
+            }
+            state.sleepSoundType = null;
+            state.sleepSoundEndTs = 0;
+            document.getElementById('sleepSoundActiveBanner')?.classList.add('hidden');
+            const statusEl = document.getElementById('sleepModalStatusText');
+            if (statusEl) statusEl.textContent = 'Off';
+            document.querySelectorAll('.sleep-sound-btn').forEach(btn => {
+                btn.className = 'sleep-sound-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-[11px] transition cursor-pointer';
+            });
+            if (showMsg) showToast('Sleep sound stopped.', 'info');
+        }
+
+        function updateSleepSoundTick(now) {
+            if (!state.sleepSoundType) return;
+            const barTimer = document.getElementById('sleepSoundTimerLabel');
+            const modalStatus = document.getElementById('sleepModalStatusText');
+            if (state.sleepSoundEndTs > 0) {
+                const left = state.sleepSoundEndTs - now.getTime();
+                if (left <= 0) {
+                    stopSleepSound(false);
+                    showToast('🌙 Sleep timer finished — sound faded out.', 'info');
+                    return;
+                }
+                const txt = formatDurationHHMMSS(left);
+                if (barTimer) barTimer.textContent = `Auto-off in ${txt}`;
+                if (modalStatus) modalStatus.textContent = `On • ${txt}`;
+            } else {
+                if (barTimer) barTimer.textContent = 'Continuous';
+                if (modalStatus) modalStatus.textContent = 'Playing';
+            }
+        }
+
+        // Quick Power-Nap Timer
+        function openPowerNapModal() {
+            document.getElementById('powerNapModal')?.classList.remove('hidden');
+        }
+
+        function closePowerNapModal() {
+            document.getElementById('powerNapModal')?.classList.add('hidden');
+        }
+
+        function startPowerNap(minutes, label = 'Power Nap') {
+            const ms = Math.max(5000, Math.round(Number(minutes) * 60 * 1000));
+            state.powerNapActive = true;
+            state.powerNapEndTs = Date.now() + ms;
+            state.powerNapLabel = label;
+            saveSettings();
+            getAudioContext();
+            document.getElementById('powerNapBannerTitle').textContent = label;
+            document.getElementById('powerNapBanner')?.classList.remove('hidden');
+            closePowerNapModal();
+            showToast(`⚡ ${label} timer started!`, 'success');
+            addLogEntry('INFO', `Started ${label} timer (saved alarms untouched).`);
+        }
+
+        function startCustomPowerNap() {
+            const mins = Math.max(1, Math.min(240, Number(document.getElementById('customNapMinutesInput')?.value || 30)));
+            startPowerNap(mins, `Custom Nap (${mins}m)`);
+        }
+
+        function cancelPowerNap() {
+            state.powerNapActive = false;
+            state.powerNapEndTs = 0;
+            saveSettings();
+            document.getElementById('powerNapBanner')?.classList.add('hidden');
+            showToast('Power-Nap timer cancelled.', 'info');
+        }
+
+        function updatePowerNapTick(now) {
+            if (!state.powerNapActive || !state.powerNapEndTs) {
+                return;
+            }
+            const banner = document.getElementById('powerNapBanner');
+            if (banner && banner.classList.contains('hidden')) {
+                document.getElementById('powerNapBannerTitle').textContent = state.powerNapLabel || 'Power Nap';
+                banner.classList.remove('hidden');
+            }
+            const left = state.powerNapEndTs - now.getTime();
+            const txtEl = document.getElementById('powerNapTimerText');
+            if (left <= 0) {
+                const napLabel = state.powerNapLabel || 'Power Nap';
+                state.powerNapActive = false;
+                state.powerNapEndTs = 0;
+                saveSettings();
+                banner?.classList.add('hidden');
+                if (!state.alarmRinging) {
+                    triggerAlarm({
+                        id: 'nap_' + Date.now(),
+                        label: napLabel,
+                        soundType: state.soundType === 'ai-coach-roast' ? 'harmonic-chime' : state.soundType,
+                        isPowerNap: true
+                    });
+                }
+                return;
+            }
+            if (txtEl) txtEl.textContent = formatDurationHHMMSS(left);
+        }
+
+        // "Out the Door" Commute Countdown
+        function activateCommuteCountdown(saveFromInputs = false) {
+            if (saveFromInputs) {
+                state.commuteEnabled = true;
+                state.commuteTime = document.getElementById('commuteTimeInput')?.value || '07:35';
+                state.commuteLabel = document.getElementById('commuteLabelInput')?.value.trim() || 'Bus / School Departure';
+                const cb = document.getElementById('commuteEnabledCheckbox');
+                if (cb) cb.checked = true;
+                document.getElementById('commuteOptionsPanel')?.classList.remove('hidden');
+                saveSettings();
+            }
+            state.commuteActive = true;
+            document.getElementById('commuteBannerTitle').textContent = state.commuteLabel || 'Out the Door Countdown';
+            document.getElementById('commuteTargetText').textContent = formatTime24To12(`${state.commuteTime || '07:35'}:00`).replace(':00 ', ' ');
+            document.getElementById('commuteBanner')?.classList.remove('hidden');
+            updateCommuteTick(new Date());
+        }
+
+        function updateCommuteTick(now) {
+            if (!state.commuteActive) return;
+            const [hh, mm] = (state.commuteTime || '07:35').split(':').map(Number);
+            const target = new Date(now);
+            target.setHours(hh || 7, mm || 35, 0, 0);
+            let diff = target.getTime() - now.getTime();
+            // If departure was more than 60 mins ago, point to tomorrow morning
+            if (diff < -60 * 60 * 1000) {
+                target.setDate(target.getDate() + 1);
+                diff = target.getTime() - now.getTime();
+            }
+            const timerEl = document.getElementById('commuteTimerText');
+            const banner = document.getElementById('commuteBanner');
+            if (!timerEl || !banner) return;
+
+            if (diff <= 0) {
+                timerEl.textContent = `LEAVE NOW (${formatDurationHHMMSS(Math.abs(diff))} late)`;
+                timerEl.className = 'font-mono font-extrabold text-rose-300';
+                banner.className = 'mt-4 rounded-2xl bg-rose-950/85 border border-rose-400/55 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+            } else if (diff <= 10 * 60 * 1000) {
+                timerEl.textContent = formatDurationHHMMSS(diff);
+                timerEl.className = 'font-mono font-extrabold text-amber-300';
+                banner.className = 'mt-4 rounded-2xl bg-amber-950/80 border border-amber-400/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+            } else {
+                timerEl.textContent = formatDurationHHMMSS(diff);
+                timerEl.className = 'font-mono font-extrabold text-sky-300';
+                banner.className = 'mt-4 rounded-2xl bg-sky-950/80 border border-sky-400/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+            }
+        }
+
+        function completeCommuteOnTime() {
+            const todayKey = getLocalDateKey();
+            state.commuteActive = false;
+            document.getElementById('commuteBanner')?.classList.add('hidden');
+            if (state.commuteCompletedDate !== todayKey) {
+                state.commuteCompletedDate = todayKey;
+                awardUserXp(10, 'Headed out the door');
+                showToast('🚀 Have an awesome day! +10 XP', 'success');
+            } else {
+                showToast('🚀 Commute countdown closed!', 'info');
+            }
+            saveSettings();
+        }
+
+        function dismissCommuteBanner() {
+            state.commuteActive = false;
+            document.getElementById('commuteBanner')?.classList.add('hidden');
+        }
+
+        // Backup & Transfer Code (UTF-8 & Emoji Safe Base64)
+        function copyBackupCode() {
+            const payload = {
+                theme: state.theme,
+                alarms: state.alarms,
+                parentEmail: state.parentEmail,
+                customNote: state.customNote,
+                streakCount: state.streakCount,
+                bestStreak: state.bestStreak,
+                lastStreakDate: state.lastStreakDate,
+                streakFreezes: state.streakFreezes,
+                doubleXpTokens: state.doubleXpTokens,
+                unlockedAvatars: state.unlockedAvatars,
+                unlockedVipSounds: state.unlockedVipSounds,
+                weeklyStats: state.weeklyStats,
+                monthlyHistory: state.monthlyHistory,
+                commuteEnabled: state.commuteEnabled,
+                commuteTime: state.commuteTime,
+                commuteLabel: state.commuteLabel,
+                account: state.account,
+                savedProfiles: state.savedProfiles
+            };
+            const json = JSON.stringify(payload);
+            const bytes = new TextEncoder().encode(json);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+            const code = 'GW1:' + btoa(binary);
+
+            const area = document.getElementById('hiddenClipboardArea');
+            area.value = code;
+            area.classList.remove('sr-only');
+            area.select();
+            try {
+                document.execCommand('copy');
+                setBackupStatus('✓ Backup code copied to clipboard! Paste it on any device.', true);
+                showToast('📋 Backup code copied!', 'success');
+            } catch (e) {
+                setBackupStatus('Could not copy automatically. Please try again.', false);
+            }
+            area.classList.add('sr-only');
+        }
+
+        function restoreFromBackupCode() {
+            const raw = (document.getElementById('restoreBackupCodeInput')?.value || '').trim();
+            if (!raw.startsWith('GW1:')) {
+                setBackupStatus('Invalid code — it must start with "GW1:".', false);
+                return;
+            }
+            try {
+                const binary = atob(raw.slice(4));
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                const parsed = JSON.parse(new TextDecoder().decode(bytes));
+                if (!parsed || typeof parsed !== 'object') throw new Error('Bad JSON');
+
+                Object.keys(parsed).forEach(k => {
+                    if (k in state && parsed[k] !== undefined) state[k] = parsed[k];
+                });
+
+                // Keep core collections well-formed after importing backup data
+                if (!Array.isArray(state.alarms)) state.alarms = [];
+                if (!Array.isArray(state.unlockedVipSounds)) state.unlockedVipSounds = [];
+                if (!Array.isArray(state.unlockedAvatars)) state.unlockedAvatars = [];
+                if (!Array.isArray(state.savedProfiles)) state.savedProfiles = [];
+                if (!state.monthlyHistory || typeof state.monthlyHistory !== 'object') state.monthlyHistory = {};
+
+                applyTheme(state.theme || 'midnight');
+                syncVipSoundDropdownLocks();
+                renderSavedAlarmsList();
+                renderStreakUI();
+                updateAccountHeaderUI();
+                renderAvatarPickerGrid();
+                renderSavedProfilesList();
+                renderLeaderboard();
+                renderWeeklyStats();
+                renderMonthlyHeatmap();
+                renderBedtimeCycles();
+                updateNextAlarmDisplay();
+                saveSettings();
+
+                // Re-sync visible form controls with restored state
+                const parentEl = document.getElementById('parentEmailInput');
+                if (parentEl) parentEl.value = state.parentEmail || '';
+                const noteEl = document.getElementById('customNoteInput');
+                if (noteEl) noteEl.value = state.customNote || '';
+                const userEl = document.getElementById('accountUsernameInput');
+                if (userEl) userEl.value = state.account?.username || 'EarlyBird';
+                const squadEl = document.getElementById('accountSquadInput');
+                if (squadEl) squadEl.value = state.account?.squad || 'Morning Squad';
+                const quickSquadEl = document.getElementById('quickSquadCodeInput');
+                if (quickSquadEl) quickSquadEl.value = state.account?.squad || 'Morning Squad';
+                const commuteCheck = document.getElementById('commuteEnabledCheckbox');
+                if (commuteCheck) commuteCheck.checked = Boolean(state.commuteEnabled);
+                document.getElementById('commuteOptionsPanel')?.classList.toggle('hidden', !state.commuteEnabled);
+                const commuteTime = document.getElementById('commuteTimeInput');
+                if (commuteTime && state.commuteTime) commuteTime.value = state.commuteTime;
+                const commuteLabel = document.getElementById('commuteLabelInput');
+                if (commuteLabel && state.commuteLabel) commuteLabel.value = state.commuteLabel;
+                const inp = document.getElementById('restoreBackupCodeInput');
+                if (inp) inp.value = '';
+
+                if (typeof window.syncPlayerToCloud === 'function') {
+                    window.syncPlayerToCloud();
+                }
+
+                setBackupStatus('✓ Backup restored successfully!', true);
+                addLogEntry('INFO', 'Restored GuardianWake data from backup code.');
+                showToast('✓ Backup restored successfully!', 'success');
+            } catch (e) {
+                setBackupStatus('Invalid or corrupted backup code. Please check it and try again.', false);
+                showToast('Could not restore backup code.', 'error');
+            }
+        }
+
+        // Updates the inline status text inside the Backup & Transfer Code box
+        function setBackupStatus(msg, ok = true) {
+            const el = document.getElementById('backupStatusText');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+            el.classList.add(ok ? 'text-emerald-400' : 'text-rose-400');
+        }
+
+        // =========================================================================
+        // 9. ACTIVITY LOG & UTILITY HELPERS
+        // =========================================================================
+        // Appends a timestamped entry to the Alert & Email Activity Log (capped at 50)
+        function addLogEntry(type, message) {
+            if (!Array.isArray(state.activityLog)) state.activityLog = [];
+            state.activityLog.unshift({
+                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                time: formatTime12Hour(new Date(), true),
+                type: type || 'INFO',
+                message: String(message || '')
+            });
+            if (state.activityLog.length > 50) {
+                state.activityLog = state.activityLog.slice(0, 50);
+            }
             saveSettings();
             renderActivityLog();
         }
 
+        // Renders all recorded activity log entries into the bottom card
+        function renderActivityLog() {
+            const list = document.getElementById('activityLogList');
+            if (!list) return;
+            const entries = Array.isArray(state.activityLog) ? state.activityLog : [];
+            if (!entries.length) {
+                list.innerHTML = `<p class="text-[11px] text-slate-500 italic py-1">No activity yet. Arm an alarm to start logging alerts and emails.</p>`;
+                return;
+            }
+            const badgeStyles = {
+                ARMED: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35',
+                TRIGGERED: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
+                EMAIL: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
+                ALEXA: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/35',
+                STREAK: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+                XP: 'bg-violet-500/20 text-violet-300 border-violet-500/35',
+                INFO: 'bg-slate-800 text-slate-300 border-slate-700'
+            };
+            list.innerHTML = entries.map(entry => {
+                const cls = badgeStyles[entry.type] || badgeStyles.INFO;
+                return `
+                    <div class="flex items-start justify-between gap-2 rounded-xl bg-slate-950/75 border border-slate-800/80 px-3 py-2">
+                        <div class="flex items-start gap-2 min-w-0">
+                            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold border shrink-0 mt-0.5 ${cls}">${escapeHtml(entry.type)}</span>
+                            <span class="text-slate-300 break-words">${escapeHtml(entry.message)}</span>
+                        </div>
+                        <span class="font-mono text-[10px] text-slate-500 shrink-0 mt-0.5">${escapeHtml(entry.time)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Clears all saved entries from the Activity Log
         function clearActivityLog() {
             state.activityLog = [];
             saveSettings();
             renderActivityLog();
+            showToast('Activity log cleared.', 'info');
         }
 
-        function renderActivityLog() {
-            const list = document.getElementById('activityLogList');
-            if (!state.activityLog.length) {
-                list.innerHTML = `<p class="text-slate-500 italic py-2">No activity recorded yet. Arm an alarm above to start logging.</p>`;
-                return;
+        function applyTheme(themeName) {
+            const validThemes = ['midnight', 'cyberpunk', 'sunrise', 'light'];
+            const nextTheme = validThemes.includes(themeName) ? themeName : 'midnight';
+            state.theme = nextTheme;
+            document.documentElement.setAttribute('data-theme', nextTheme);
+            const sel = document.getElementById('themeSelect');
+            if (sel && sel.value !== nextTheme) sel.value = nextTheme;
+            saveSettings();
+        }
+
+        function toggleDayChip(dayNum) {
+            if (!Array.isArray(state.selectedDays)) state.selectedDays = [];
+            const idx = state.selectedDays.indexOf(dayNum);
+            if (idx >= 0) state.selectedDays.splice(idx, 1);
+            else state.selectedDays.push(dayNum);
+            renderDayChips();
+            saveSettings();
+        }
+
+        function applyDayPreset(preset) {
+            if (preset === 'weekdays') state.selectedDays = [1, 2, 3, 4, 5];
+            else if (preset === 'weekend') state.selectedDays = [6, 0];
+            else state.selectedDays = [];
+            renderDayChips();
+            saveSettings();
+        }
+
+        function renderDayChips() {
+            const selected = Array.isArray(state.selectedDays) ? state.selectedDays : [];
+            document.querySelectorAll('#weekdaySelectorRow .day-chip').forEach(btn => {
+                const dayNum = Number(btn.getAttribute('data-day'));
+                const active = selected.includes(dayNum);
+                btn.className = active
+                    ? 'day-chip py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-400 transition cursor-pointer'
+                    : 'day-chip py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800 transition cursor-pointer';
+            });
+        }
+
+        function populateTtsVoices() {
+            const sel = document.getElementById('ttsVoiceSelect');
+            if (!sel || !('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const current = state.ttsVoiceURI || sel.value || '';
+            sel.innerHTML = `<option value="">Default System Voice</option>` + voices.map(v =>
+                `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+            ).join('');
+            if (current && voices.some(v => v.voiceURI === current)) {
+                sel.value = current;
             }
+        }
 
-            const badgeColors = {
-                ARMED: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-                TRIGGERED: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-                EMAIL: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-                ALEXA: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-                STREAK: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-                XP: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
-                INFO: 'bg-slate-800 text-slate-300 border-slate-700'
-            };
+        function recordWeeklyReportSent() {
+            addLogEntry('EMAIL', `Prepared weekly report card email for ${state.parentEmail || 'parent'}.`);
+            showToast('✉️ Opened weekly report email draft!', 'success');
+        }
 
-            list.innerHTML = state.activityLog.map(item => `
-                <div class="flex items-start justify-between gap-3 rounded-xl bg-slate-950/75 border border-slate-800/80 px-3 py-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ${badgeColors[item.type] || badgeColors.INFO}">${item.type}</span>
-                        <span class="text-slate-300 truncate">${escapeHtml(item.message)}</span>
-                    </div>
-                    <span class="font-mono text-[11px] text-slate-500 shrink-0">${item.time}</span>
-                </div>
-            `).join('');
+        function copyWeeklyReportCard() {
+            const completed = (state.weeklyStats || []).filter(d => d.status !== 'pending');
+            const onTimeCount = completed.filter(d => d.status === 'ontime').length;
+            const rate = completed.length ? Math.round((onTimeCount / completed.length) * 100) : 100;
+            const avgText = document.getElementById('statAvgWakeTime')?.textContent || '--:--';
+            const area = document.getElementById('hiddenClipboardArea');
+            area.value = `GuardianWake Weekly Report (${state.account.username})\nOn-Time Rate: ${rate}%\nAvg Wake-Up: ${avgText}\nCurrent Streak: ${state.streakCount} day(s)\nLeague XP: ${state.account.xp} XP`;
+            area.classList.remove('sr-only');
+            area.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 Weekly report copied!', 'success');
+            } catch (e) {}
+            area.classList.add('sr-only');
         }
 
         function showToast(msg, variant = 'info') {
